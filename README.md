@@ -7,7 +7,17 @@ Site du studio photo (grossesse, naissance, bébé, enfant), avec son back-offic
 - **Base de données** : SQLite (un seul fichier, facile à sauvegarder).
 - **Images** : envoyées dans le back-office, redimensionnées automatiquement (WebP/AVIF).
 
-## Démarrer en local
+## Tester la dernière version (le plus simple)
+
+```bash
+npm run tester            # met le code à jour, installe, prépare .env et la démo, lance le site
+npm run tester -- --reset # idem en repartant d'un contenu de démonstration tout neuf
+```
+
+Ensuite : site sur http://localhost:3000, back-office sur http://localhost:3000/admin (compte affiché dans le terminal). Ctrl+C pour arrêter.
+Sur un poste neuf, il faut juste avoir cloné le dépôt une fois : `git clone https://github.com/GGZDEV/mmtb.git && cd mmtb && npm run tester`.
+
+## Démarrer en local (détail)
 
 ```bash
 npm install
@@ -46,6 +56,7 @@ npm run dev               # http://localhost:3000 — back-office : http://local
   - Si le lien de l’événement est vide, c’est le formulaire du site qui s’affiche.
 - **Formulaire du site** (quand Cal n’est pas intégré) : chaque demande est enregistrée dans *Réservations › Demandes de contact* et envoyée par e-mail (si le SMTP est configuré). Elle peut aussi être transmise en JSON à une autre adresse (`CONTACT_WEBHOOK_URL`).
 - **Couleur d’accent** : *Réglages du site › Apparence* (4 teintes de la maquette).
+- **Logo** : *Réglages du site › Apparence › Logo* (PNG carré, fond transparent, en clair). Sans logo choisi, c’est `public/logo.png` qui s’affiche. Les icônes d’onglet / téléphone sont `src/app/icon.png` et `src/app/apple-icon.png`.
 - **Statistiques** : *Réglages du site › Statistiques* (Umami ou Plausible, sans cookies → pas de bandeau).
 - **Instagram** : renseignez `INSTAGRAM_ACCESS_TOKEN` (compte pro ou créateur) pour afficher les 6 dernières publications.
 - **Protection des photos** : clic droit et glisser-déposer désactivés sur les images (protection légère : une capture d’écran reste possible).

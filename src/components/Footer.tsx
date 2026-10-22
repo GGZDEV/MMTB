@@ -1,14 +1,17 @@
 import Link from 'next/link'
 
 import { getFooterPages, getSettings } from '@/lib/data'
+import { logoSrc } from '@/lib/site'
+
+import { LogoMark } from './Logo'
 
 export async function Footer() {
   const [settings, pages] = await Promise.all([getSettings(), getFooterPages()])
   return (
     <footer className="site-footer">
       <div className="site-footer__inner">
-        <Link href="/" className="logo">
-          Montre moi <em>ta bouille !</em>
+        <Link href="/" className="logo logo--footer" aria-label="Montre moi ta bouille ! — accueil">
+          <LogoMark src={logoSrc(settings.logo)} size={110} />
         </Link>
         <nav aria-label="Liens secondaires">
           {settings.instagram && (

@@ -926,6 +926,10 @@ export interface Setting {
    */
   accent?: ('#E8B48A' | '#D9A0A0' | '#C9B27C' | '#B8C4A8') | null;
   /**
+   * Affiché dans l’en-tête et le pied de page. Image PNG carrée au fond transparent, en clair (le site est sombre). Vide = logo fourni avec le site.
+   */
+  logo?: (number | null) | Media;
+  /**
    * Ex. : https://cal.mondomaine.fr (sans / à la fin). Laissez vide pour Cal.com.
    */
   calOrigin?: string | null;
@@ -1035,6 +1039,7 @@ export interface SettingsSelect<T extends boolean = true> {
   facebook?: T;
   notificationEmail?: T;
   accent?: T;
+  logo?: T;
   calOrigin?: T;
   calLink?: T;
   calDisplay?: T;

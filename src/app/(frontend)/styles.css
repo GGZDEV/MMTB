@@ -337,6 +337,36 @@ img {
   line-height: 1.1;
   color: var(--ink);
   text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.logo__mark {
+  flex: none;
+  display: block;
+  height: auto;
+}
+
+.site-header .logo__mark {
+  width: 56px;
+}
+
+@media (max-width: 760px) {
+  .site-header .logo {
+    font-size: 22px;
+    gap: 10px;
+  }
+
+  .site-header .logo__mark {
+    width: 44px;
+  }
+}
+
+@media (max-width: 360px) {
+  .site-header .logo__text {
+    display: none;
+  }
 }
 
 .logo:hover {

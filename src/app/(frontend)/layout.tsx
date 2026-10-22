@@ -9,7 +9,7 @@ import { Footer } from '@/components/Footer'
 import { Header } from '@/components/Header'
 import { getActiveTheme, getSettings } from '@/lib/data'
 import { buildMetadata } from '@/lib/seo'
-import { SITE_NAME, SITE_URL } from '@/lib/site'
+import { SITE_NAME, SITE_URL, logoSrc } from '@/lib/site'
 
 import './styles.css'
 
@@ -30,6 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [settings, activeTheme] = await Promise.all([getSettings(), getActiveTheme()])
   const accent = settings.accent || '#E8B48A'
+  const logo = logoSrc(settings.logo)
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -38,6 +39,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     name: SITE_NAME,
     description: settings.siteDescription || undefined,
     url: SITE_URL,
+    logo: `${SITE_URL}${logo}`,
     email: settings.email || undefined,
     telephone: settings.phone || undefined,
     image: typeof settings.shareImage === 'object' && settings.shareImage?.url ? `${SITE_URL}${settings.shareImage.url}` : undefined,
@@ -69,7 +71,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             {activeTheme.bannerText} — réservez votre créneau →
           </Link>
         )}
-        <Header />
+        <Header logo={logo} />
         <main id="contenu">{children}</main>
         <Footer />
         <Effects />

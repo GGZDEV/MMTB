@@ -57,6 +57,16 @@ export const Settings: GlobalConfig = {
               options: ACCENTS,
               admin: { description: 'Couleur des boutons, titres en italique et petits détails.' },
             },
+            {
+              name: 'logo',
+              label: 'Logo',
+              type: 'upload',
+              relationTo: 'media',
+              admin: {
+                description:
+                  'Affiché dans l’en-tête et le pied de page. Image PNG carrée au fond transparent, en clair (le site est sombre). Vide = logo fourni avec le site.',
+              },
+            },
           ],
         },
         {

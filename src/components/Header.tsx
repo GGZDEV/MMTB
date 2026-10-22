@@ -4,6 +4,8 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
+import { LogoContent } from './Logo'
+
 export const NAV = [
   { href: '/prestations', label: 'Prestations' },
   { href: '/seances-a-theme', label: 'Séances à thème' },
@@ -11,7 +13,7 @@ export const NAV = [
   { href: '/#apropos', label: 'À propos' },
 ]
 
-export function Header() {
+export function Header({ logo }: { logo: string }) {
   const pathname = usePathname()
   // Le menu mémorise la page sur laquelle il a été ouvert : il se referme donc tout seul
   // quand on change de page, sans effet supplémentaire.
@@ -40,7 +42,7 @@ export function Header() {
     <header className="site-header" data-scrolled={scrolled}>
       <div className="site-header__inner">
         <Link href="/" className="logo" aria-label="Montre moi ta bouille ! — accueil">
-          Montre moi <em>ta bouille !</em>
+          <LogoContent src={logo} size={56} />
         </Link>
         <nav className="nav" aria-label="Navigation principale">
           {NAV.map((item) => (

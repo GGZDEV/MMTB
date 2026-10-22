@@ -49,6 +49,8 @@ Ce fichier résume tout ce qui a été décidé lors de la création du site, po
 - Formulaire : validation, enregistrement dans « Demandes de contact », e-mail de notification (si SMTP configuré), transfert JSON optionnel (`CONTACT_WEBHOOK_URL`). Testé.
 - Cal : intégré dans le bloc contact (par défaut) ou bouton qui ouvre Cal par-dessus le site, au choix dans *Réglages du site › Réservation (Cal)*. Thème sombre + couleur d'accent du site. **Non testé avec la vraie instance** (seulement vérifié que le script Cal se charge depuis la bonne adresse).
 - SEO : métadonnées par page (plugin SEO de Payload), Open Graph, sitemap, robots, données structurées (ProfessionalService, Service, FAQPage, fil d'Ariane).
+- **Logo** (rond, blanc semi-transparent, fourni le 22/10/2026) : en-tête (avec le nom à côté), pied de page, icônes d'onglet/téléphone, données structurées. Remplaçable dans *Réglages du site › Apparence*.
+- `npm run tester` : script de test en une commande (voir plus bas).
 - `npm run seed` : contenu de démonstration + 12 photos factices générées. Build de production OK.
 
 ## Ce qui reste à faire
@@ -60,6 +62,17 @@ Ce fichier résume tout ce qui a été décidé lors de la création du site, po
 5. **Avis Google** (actuellement avis saisis à la main).
 6. **Galerie privée clients** : à développer plus tard (voir plus haut).
 7. Remplacer tous les `[ENTRE CROCHETS]`, les photos factices et rédiger mentions légales / CGV.
+
+## Pour tester (demande du propriétaire)
+
+**À chaque modification**, le propriétaire veut pouvoir tester sans se prendre la tête : fusionner dans `main`, puis lui rappeler la commande :
+
+```bash
+npm run tester            # dans le dossier du projet : met à jour, installe, prépare .env + démo, lance le site
+npm run tester -- --reset # repartir d'un contenu de démo neuf
+```
+
+Si une modification demande une action en plus (nouveau réglage à remplir dans l'admin, etc.), le dire clairement avec le chemin dans l'admin.
 
 ## Mise en route sur un nouveau poste
 

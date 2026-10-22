@@ -16,3 +16,9 @@ export const themeTone = (title: string, i = 0) => {
 
 /** Les fichiers du back-office sont servis par le site lui-même : on garde une adresse relative pour next/image. */
 export const localSrc = (url?: string | null) => (url ? url.replace(/^https?:\/\/[^/]+(?=\/api\/media\/)/, '') : null)
+
+/** Logo choisi dans le back-office (Réglages du site › Apparence), sinon celui fourni avec le site. */
+export const logoSrc = (logo?: unknown): string => {
+  const url = logo && typeof logo === 'object' && 'url' in logo ? localSrc((logo as { url?: string | null }).url) : null
+  return url || '/logo.png'
+}
