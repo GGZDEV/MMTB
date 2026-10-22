@@ -60,7 +60,7 @@ Ce fichier résume tout ce qui a été décidé lors de la création du site, po
 7. **Avis Google** (actuellement avis saisis à la main).
 8. **Galerie privée clients** : choisir entre service externe et développement.
 9. Remplacer tous les `[ENTRE CROCHETS]`, les photos factices et rédiger mentions légales / CGV.
-10. La config ESLint fournie par le modèle Payload est cassée (`npm run lint` plante) — à réparer.
+10. ~~La config ESLint cassée~~ — réparé : `npm run lint` passe (config « flat » de eslint-config-next 16).
 
 ## Mise en route sur un nouveau poste
 

@@ -3,6 +3,7 @@ import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import { seoPlugin } from '@payloadcms/plugin-seo'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { fr } from '@payloadcms/translations/languages/fr'
+import fs from 'fs'
 import path from 'path'
 import { buildConfig } from 'payload'
 import sharp from 'sharp'
@@ -25,6 +26,14 @@ const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
 const serverURL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
+
+// SQLite crée le fichier de base mais pas son dossier : on crée le dossier s'il manque
+// (ex. ./data sur un clone neuf), sinon le démarrage ou « npm run seed » échoue.
+const databaseURL = process.env.DATABASE_URL || ''
+if (databaseURL.startsWith('file:')) {
+  const dbFile = databaseURL.slice('file:'.length).replace(/^\/\/(?=\/|[A-Za-z]:)/, '')
+  fs.mkdirSync(path.dirname(path.resolve(dbFile)), { recursive: true })
+}
 
 // E-mails : uniquement si un serveur SMTP est configuré (ex. OVH). Sinon, les e-mails sont écrits dans la console.
 const email = process.env.SMTP_HOST
@@ -58,7 +67,7 @@ export default buildConfig({
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: sqliteAdapter({
-    client: { url: process.env.DATABASE_URL || '' },
+    client: { url: databaseURL },
     prodMigrations: migrations,
   }),
   email,
