@@ -1,0 +1,85 @@
+'use client'
+
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { useEffect, useState } from 'react'
+
+export const NAV = [
+  { href: '/prestations', label: 'Prestations' },
+  { href: '/seances-a-theme', label: 'Séances à thème' },
+  { href: '/galerie', label: 'Galerie' },
+  { href: '/#apropos', label: 'À propos' },
+]
+
+export function Header() {
+  const pathname = usePathname()
+  const [open, setOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  // Ferme le menu à chaque changement de page.
+  useEffect(() => setOpen(false), [pathname])
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [open])
+
+  const current = (href: string) => (href.startsWith('/#') ? false : pathname.startsWith(href))
+
+  return (
+    <header className="site-header" data-scrolled={scrolled}>
+      <div className="site-header__inner">
+        <Link href="/" className="logo" aria-label="Montre moi ta bouille ! — accueil">
+          Montre moi <em>ta bouille !</em>
+        </Link>
+        <nav className="nav" aria-label="Navigation principale">
+          {NAV.map((item) => (
+            <Link key={item.href} href={item.href} aria-current={current(item.href) ? 'page' : undefined}>
+              {item.label}
+            </Link>
+          ))}
+          <Link href="/#contact" className="btn btn--primary">
+            Réserver
+          </Link>
+        </nav>
+        <button
+          type="button"
+          className="menu-btn"
+          aria-expanded={open}
+          aria-controls="menu-mobile"
+          aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
+          onClick={() => setOpen((o) => !o)}
+        >
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+            {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h10" />}
+          </svg>
+        </button>
+      </div>
+      <div id="menu-mobile" className="mobile-menu" data-open={open}>
+        <ul>
+          {NAV.map((item) => (
+            <li key={item.href}>
+              <Link href={item.href} onClick={() => setOpen(false)} tabIndex={open ? 0 : -1}>
+                {item.label}
+              </Link>
+            </li>
+          ))}
+          <li>
+            <Link href="/#contact" className="btn btn--primary" onClick={() => setOpen(false)} tabIndex={open ? 0 : -1}>
+              Réserver une séance
+            </Link>
+          </li>
+        </ul>
+      </div>
+    </header>
+  )
+}

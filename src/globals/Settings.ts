@@ -1,0 +1,137 @@
+import type { GlobalConfig } from 'payload'
+
+export const ACCENTS = [
+  { label: 'Pêche (par défaut)', value: '#E8B48A' },
+  { label: 'Vieux rose', value: '#D9A0A0' },
+  { label: 'Or doux', value: '#C9B27C' },
+  { label: 'Sauge', value: '#B8C4A8' },
+]
+
+export const Settings: GlobalConfig = {
+  slug: 'settings',
+  label: 'Réglages du site',
+  admin: { group: 'Réglages' },
+  access: { read: () => true },
+  fields: [
+    {
+      type: 'tabs',
+      tabs: [
+        {
+          label: 'Coordonnées',
+          fields: [
+            { name: 'firstName', label: 'Prénom de la photographe', type: 'text', defaultValue: '[PRÉNOM]' },
+            {
+              type: 'row',
+              fields: [
+                { name: 'email', label: 'E-mail', type: 'email', admin: { width: '50%' } },
+                { name: 'phone', label: 'Téléphone', type: 'text', admin: { width: '50%' } },
+              ],
+            },
+            { name: 'address', label: 'Adresse du studio', type: 'text' },
+            {
+              type: 'row',
+              fields: [
+                { name: 'postalCode', label: 'Code postal', type: 'text', admin: { width: '33%' } },
+                { name: 'city', label: 'Ville', type: 'text', admin: { width: '33%' } },
+                { name: 'radiusKm', label: 'Rayon de déplacement (km)', type: 'number', admin: { width: '33%' } },
+              ],
+            },
+            { name: 'instagram', label: 'Lien Instagram', type: 'text', admin: { description: 'https://www.instagram.com/…' } },
+            { name: 'facebook', label: 'Lien Facebook', type: 'text' },
+            {
+              name: 'notificationEmail',
+              label: 'E-mail qui reçoit les demandes',
+              type: 'email',
+              admin: { description: 'Si vide, l’e-mail ci-dessus est utilisé.' },
+            },
+          ],
+        },
+        {
+          label: 'Apparence',
+          fields: [
+            {
+              name: 'accent',
+              label: 'Couleur d’accent',
+              type: 'select',
+              defaultValue: '#E8B48A',
+              options: ACCENTS,
+              admin: { description: 'Couleur des boutons, titres en italique et petits détails.' },
+            },
+          ],
+        },
+        {
+          label: 'Réservation (Cal)',
+          description:
+            'Branchez votre agenda Cal pour que les familles choisissent un créneau directement sur le site.',
+          fields: [
+            {
+              name: 'calOrigin',
+              label: 'Adresse de votre Cal',
+              type: 'text',
+              admin: { description: 'Ex. : https://cal.mondomaine.fr (sans / à la fin). Laissez vide pour Cal.com.' },
+            },
+            {
+              name: 'calLink',
+              label: 'Lien de l’événement',
+              type: 'text',
+              admin: { description: 'La fin de l’adresse de réservation, ex. : prenom/seance-decouverte. Vide = bouton masqué.' },
+            },
+            { name: 'calButtonLabel', label: 'Texte du bouton', type: 'text', defaultValue: 'Choisir un créneau en ligne' },
+          ],
+        },
+        {
+          label: 'Référencement',
+          fields: [
+            {
+              name: 'siteTitle',
+              label: 'Titre du site (Google)',
+              type: 'text',
+              defaultValue: 'Montre moi ta bouille ! — Photographe grossesse, naissance, bébé et enfant',
+            },
+            {
+              name: 'siteDescription',
+              label: 'Description (Google)',
+              type: 'textarea',
+              defaultValue:
+                'Séances photo grossesse, naissance, bébé, enfant, bain de lait et smash the cake. Des portraits doux et sincères, au studio, à domicile ou en extérieur.',
+            },
+            { name: 'shareImage', label: 'Image de partage (réseaux sociaux)', type: 'upload', relationTo: 'media' },
+          ],
+        },
+        {
+          label: 'Statistiques',
+          description:
+            'Statistiques de visite sans cookies (Umami ou Plausible) : pas besoin de bandeau cookies.',
+          fields: [
+            {
+              name: 'analyticsProvider',
+              label: 'Outil',
+              type: 'select',
+              defaultValue: 'none',
+              options: [
+                { label: 'Aucun', value: 'none' },
+                { label: 'Umami', value: 'umami' },
+                { label: 'Plausible', value: 'plausible' },
+              ],
+            },
+            {
+              name: 'analyticsScriptUrl',
+              label: 'Adresse du script',
+              type: 'text',
+              admin: {
+                condition: (_, s) => s?.analyticsProvider !== 'none',
+                description: 'Umami : https://stats.mondomaine.fr/script.js · Plausible : https://plausible.io/js/script.js',
+              },
+            },
+            {
+              name: 'analyticsSiteId',
+              label: 'Identifiant du site (Umami uniquement)',
+              type: 'text',
+              admin: { condition: (_, s) => s?.analyticsProvider === 'umami' },
+            },
+          ],
+        },
+      ],
+    },
+  ],
+}
