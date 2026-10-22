@@ -74,9 +74,32 @@ export const Settings: GlobalConfig = {
               name: 'calLink',
               label: 'Lien de l’événement',
               type: 'text',
-              admin: { description: 'La fin de l’adresse de réservation, ex. : prenom/seance-decouverte. Vide = bouton masqué.' },
+              admin: {
+                description:
+                  'La fin de l’adresse de réservation, ex. : prenom/seance-decouverte (ou forms/… pour un formulaire de routage). Vide = Cal masqué.',
+              },
             },
-            { name: 'calButtonLabel', label: 'Texte du bouton', type: 'text', defaultValue: 'Choisir un créneau en ligne' },
+            {
+              name: 'calDisplay',
+              label: 'Affichage sur le site',
+              type: 'radio',
+              defaultValue: 'inline',
+              options: [
+                { label: 'Formulaire Cal intégré dans le bloc contact (remplace le formulaire du site)', value: 'inline' },
+                { label: 'Formulaire du site + bouton qui ouvre Cal par-dessus', value: 'button' },
+              ],
+              admin: {
+                description:
+                  'Si « Lien de l’événement » est vide, c’est toujours le formulaire du site qui s’affiche.',
+              },
+            },
+            {
+              name: 'calButtonLabel',
+              label: 'Texte du bouton',
+              type: 'text',
+              defaultValue: 'Choisir un créneau en ligne',
+              admin: { condition: (data) => data?.calDisplay === 'button' },
+            },
           ],
         },
         {

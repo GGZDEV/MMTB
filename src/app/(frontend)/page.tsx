@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { LIEUX, SOURCES } from '@/collections/Requests'
-import { CalButton } from '@/components/CalButton'
+import { CalButton, CalInline } from '@/components/CalButton'
 import { ContactForm } from '@/components/ContactForm'
 import { Gallery } from '@/components/Gallery'
 import { Instagram } from '@/components/Instagram'
@@ -60,6 +60,10 @@ export default async function HomePage() {
     : [...allPrestations.map((p) => p.title), 'Saisonnier']
   const sessionTypes = [...allPrestations.map((p) => p.title), 'Séance à thème (saisonnière)', 'Shooting sur devis']
   const firstName = settings.firstName || '[PRÉNOM]'
+  const accent = settings.accent || '#E8B48A'
+  const calOrigin = (settings.calOrigin || 'https://app.cal.com').replace(/\/+$/, '')
+  const calLink = settings.calLink?.trim().replace(/^\/+/, '')
+  const calDisplay = settings.calDisplay || 'inline'
   const tone = active ? themeTone(active.title) : null
 
   const aboutText =
@@ -252,7 +256,7 @@ export default async function HomePage() {
 
       {/* Contact */}
       <section id="contact" className="section" style={{ paddingLeft: 'var(--pad-x)', paddingRight: 'var(--pad-x)' }} aria-labelledby="contact-titre">
-        <div className="contact-card" data-reveal>
+        <div className={`contact-card${calLink && calDisplay === 'inline' ? ' contact-card--cal' : ''}`} data-reveal>
           <div className="contact-intro">
             <Title id="contact-titre" title="Réservons" em="votre séance" />
             {home.contactText && <p>{home.contactText}</p>}
@@ -261,24 +265,24 @@ export default async function HomePage() {
               {settings.phone ? <a href={`tel:${settings.phone.replace(/\s/g, '')}`}>{settings.phone}</a> : <span>[TÉLÉPHONE]</span>}
               <span>{settings.address ? `${settings.address}, ${settings.postalCode ?? ''} ${settings.city ?? ''}` : '[ADRESSE DU STUDIO]'}</span>
             </div>
-            {settings.calLink && (
+            {calLink && calDisplay === 'button' && (
               <div className="cal-box">
                 <p>Vous savez déjà ce que vous voulez ?</p>
-                <CalButton
-                  origin={settings.calOrigin || 'https://app.cal.com'}
-                  link={settings.calLink}
-                  label={settings.calButtonLabel || 'Choisir un créneau en ligne'}
-                />
+                <CalButton origin={calOrigin} link={calLink} accent={accent} label={settings.calButtonLabel || 'Choisir un créneau en ligne'} />
               </div>
             )}
           </div>
-          <ContactForm
-            sessionTypes={sessionTypes}
-            places={LIEUX}
-            sources={SOURCES}
-            successMessage={home.successMessage || 'Merci ! Votre demande est bien partie.'}
-            privacyHref="/confidentialite"
-          />
+          {calLink && calDisplay === 'inline' ? (
+            <CalInline origin={calOrigin} link={calLink} accent={accent} />
+          ) : (
+            <ContactForm
+              sessionTypes={sessionTypes}
+              places={LIEUX}
+              sources={SOURCES}
+              successMessage={home.successMessage || 'Merci ! Votre demande est bien partie.'}
+              privacyHref="/confidentialite"
+            />
+          )}
         </div>
       </section>
     </>

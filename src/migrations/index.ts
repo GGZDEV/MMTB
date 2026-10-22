@@ -1,9 +1,15 @@
 import * as migration_20261021_214737_initial from './20261021_214737_initial';
+import * as migration_20261022_080257_cal_integre from './20261022_080257_cal_integre';
 
 export const migrations = [
   {
     up: migration_20261021_214737_initial.up,
     down: migration_20261021_214737_initial.down,
-    name: '20261021_214737_initial'
+    name: '20261021_214737_initial',
+  },
+  {
+    up: migration_20261022_080257_cal_integre.up,
+    down: migration_20261022_080257_cal_integre.down,
+    name: '20261022_080257_cal_integre'
   },
 ];

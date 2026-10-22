@@ -930,9 +930,13 @@ export interface Setting {
    */
   calOrigin?: string | null;
   /**
-   * La fin de l’adresse de réservation, ex. : prenom/seance-decouverte. Vide = bouton masqué.
+   * La fin de l’adresse de réservation, ex. : prenom/seance-decouverte (ou forms/… pour un formulaire de routage). Vide = Cal masqué.
    */
   calLink?: string | null;
+  /**
+   * Si « Lien de l’événement » est vide, c’est toujours le formulaire du site qui s’affiche.
+   */
+  calDisplay?: ('inline' | 'button') | null;
   calButtonLabel?: string | null;
   siteTitle?: string | null;
   siteDescription?: string | null;
@@ -1033,6 +1037,7 @@ export interface SettingsSelect<T extends boolean = true> {
   accent?: T;
   calOrigin?: T;
   calLink?: T;
+  calDisplay?: T;
   calButtonLabel?: T;
   siteTitle?: T;
   siteDescription?: T;

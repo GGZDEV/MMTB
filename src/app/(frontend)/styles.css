@@ -1473,3 +1473,24 @@ a.theme-card:hover {
     transform: none;
   }
 }
+
+/* Agenda / formulaire Cal intégré dans le bloc contact */
+.cal-inline {
+  min-width: 0;
+}
+
+.cal-inline__frame {
+  width: 100%;
+  min-height: 560px;
+  overflow: auto;
+}
+
+/* Avec Cal intégré : l'agenda prend toute la largeur, sous le texte d'introduction */
+.contact-card--cal {
+  grid-template-columns: 1fr;
+  gap: 32px;
+}
+
+.contact-card--cal .contact-intro {
+  max-width: 640px;
+}

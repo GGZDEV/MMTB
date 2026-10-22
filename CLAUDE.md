@@ -22,7 +22,7 @@ Ce fichier résume tout ce qui a été décidé lors de la création du site, po
 - **SQLite** (`@payloadcms/db-sqlite`) : un seul fichier, simple à sauvegarder, suffisant pour un site vitrine. Migrations dans `src/migrations/` appliquées au démarrage en production (`prodMigrations`).
 - **CSS simple** avec variables (`src/app/(frontend)/styles.css`), pas de Tailwind. `--accent` vient des réglages du back-office.
 - Pages rendues à la demande (`dynamic = 'force-dynamic'`) : toute modification du back-office est visible immédiatement.
-- Hébergement visé : **VPS OVH** (le même serveur qui héberge déjà l'instance **Cal** auto-hébergée du propriétaire), Node + PM2 + nginx. Pas de Docker. Voir `README.md`.
+- Hébergement : **serveur à la maison** du propriétaire (le même qui héberge déjà son instance **Cal**), exposé via **Nginx Proxy Manager + Cloudflare**. Node + PM2. Pas de Docker. Passage sur un VPS (OVH ~6,50 €/mois) seulement si besoin plus tard. Voir `README.md`.
 
 ## Réponses du propriétaire aux questions de cadrage
 
@@ -31,9 +31,11 @@ Ce fichier résume tout ce qui a été décidé lors de la création du site, po
 - Nouvelles prestations : pas prévues tout de suite, mais **doit rester possible sans code** (fait : collection `prestations`).
 - Galerie : même nombre de photos que la maquette sur l'accueil (6, cochées « Sur l'accueil »), galerie complète qui grandit avec les ajouts, **ordre manuel**, **agrandissement plein écran**. Le propriétaire pensait que le filtre pouvait rester « visuel » : il a été rendu **fonctionnel** (à confirmer avec lui).
 - Images : optimisées (WebP/AVIF) ✔, **protégées** (clic droit/glisser désactivés ✔ ; filigrane ✘ pas fait).
-- Galerie privée clients : à rediscuter (peut-être un service externe type Pixieset plutôt que du développement).
+- Galerie privée clients : le propriétaire préfère **la développer dans le site** (mieux qu'un lien WeTransfer), mais **plus tard**. Idée : lien privé + mot de passe, sélection de favoris, téléchargement ZIP, date d'expiration. Alternative si besoin rapide : Pixieset (gratuit jusqu'à 3 Go).
 - Contact : le propriétaire utilise **Cal auto-hébergé**. Il voulait soit intégrer Cal, soit envoyer le formulaire par API. Champs voulus : nom, prénom, téléphone, e-mail, lieu, « comment avez-vous connu le studio », consentement RGPD (+ type de séance, date/terme, message). Message de confirmation après envoi : oui. Anti-spam : « on passe par Cal » (un piège à robots invisible a quand même été ajouté).
-- Créneaux réservables en ligne : non. **Paiement en ligne / cartes cadeaux : oui** (pas encore fait).
+- Contact / réservation (décision du 22/10/2026) : le propriétaire a **déjà un formulaire de réservation dans Cal** qui envoie e-mails et SMS → on **intègre Cal directement dans le bloc contact** (réglage « Affichage sur le site » = intégré, par défaut). Pas d'autres e-mails à envoyer depuis le site pour l'instant. Le formulaire du site reste disponible en secours (si pas de lien Cal, ou mode « bouton »).
+- Pas d'envoi des infos par API vers Cal : l'API de Cal crée des réservations (il faut un créneau), pas des demandes de contact → l'intégration directe est plus simple et plus fiable.
+- **Pas de paiement en ligne** (décision du 22/10/2026). Cartes cadeaux : sur demande via Cal / contact.
 - Menu mobile : **menu déroulant** ✔. En-tête collant : oui ✔. Couleur d'accent : **configurable** ✔. Flux Instagram : oui ✔ (nécessite un jeton). Avis clients : oui ✔ (saisis à la main). Animations : **sobres** ✔.
 - SEO : « tout doit être optimisé » ✔. Statistiques : oui ✔ (Umami/Plausible, sans cookies).
 - Textes légaux (mentions, CGV) : **pas encore rédigés** → modèles à trous fournis.
@@ -45,22 +47,19 @@ Ce fichier résume tout ce qui a été décidé lors de la création du site, po
 - Pages : `/prestations`, `/prestations/[slug]`, `/seances-a-theme`, `/seances-a-theme/[slug]`, `/galerie`, `/faq`, `/[slug]` (pages simples : mentions légales, CGV, confidentialité), 404.
 - Back-office en français : Prestations, Séances à thème, Galerie, Avis clients, Pages simples, Images, Demandes de contact, Comptes ; contenus uniques Page d'accueil, Questions fréquentes, Réglages du site (coordonnées, couleur, Cal, SEO, statistiques).
 - Formulaire : validation, enregistrement dans « Demandes de contact », e-mail de notification (si SMTP configuré), transfert JSON optionnel (`CONTACT_WEBHOOK_URL`). Testé.
-- Bouton Cal (fenêtre par-dessus le site) quand « Lien de l'événement » est renseigné. **Non testé** faute d'accès à l'instance Cal.
+- Cal : intégré dans le bloc contact (par défaut) ou bouton qui ouvre Cal par-dessus le site, au choix dans *Réglages du site › Réservation (Cal)*. Thème sombre + couleur d'accent du site. **Non testé avec la vraie instance** (seulement vérifié que le script Cal se charge depuis la bonne adresse).
 - SEO : métadonnées par page (plugin SEO de Payload), Open Graph, sitemap, robots, données structurées (ProfessionalService, Service, FAQPage, fil d'Ariane).
 - `npm run seed` : contenu de démonstration + 12 photos factices générées. Build de production OK.
 
 ## Ce qui reste à faire
 
-1. **Déploiement OVH** (VPS) + domaine + HTTPS — procédure dans `README.md`.
-2. **Cal** : tester le bouton avec la vraie instance ; décider si le formulaire doit aussi alimenter Cal (Cal n'a pas d'API publique de « prospects » : piste n8n/webhook ou formulaires de routage Cal).
-3. **Paiement d'acompte** : a priori via l'application Stripe de Cal. **Cartes cadeaux** : à concevoir.
-4. **E-mails** : renseigner le SMTP OVH dans `.env` (sinon les notifications ne partent pas).
-5. **Instagram** : créer un jeton (compte pro/créateur) ; il expire tous les 60 jours → prévoir un renouvellement automatique.
-6. **Filigrane** sur les photos (non fait).
-7. **Avis Google** (actuellement avis saisis à la main).
-8. **Galerie privée clients** : choisir entre service externe et développement.
-9. Remplacer tous les `[ENTRE CROCHETS]`, les photos factices et rédiger mentions légales / CGV.
-10. ~~La config ESLint cassée~~ — réparé : `npm run lint` passe (config « flat » de eslint-config-next 16).
+1. **Mise en ligne** sur le serveur maison (Nginx Proxy Manager + Cloudflare) + achat du domaine — procédure dans `README.md`. Mettre en place les **sauvegardes hors de la maison**.
+2. **Cal** : renseigner l'adresse de l'instance et le lien du formulaire de réservation dans le back-office, puis vérifier l'affichage intégré (hauteur, couleurs). Vérifier que l'instance Cal autorise l'intégration dans le domaine du site.
+3. **Instagram** : créer un jeton (compte pro/créateur) ; il expire tous les 60 jours → prévoir un renouvellement automatique.
+4. **Filigrane** sur les photos (non fait).
+5. **Avis Google** (actuellement avis saisis à la main).
+6. **Galerie privée clients** : à développer plus tard (voir plus haut).
+7. Remplacer tous les `[ENTRE CROCHETS]`, les photos factices et rédiger mentions légales / CGV.
 
 ## Mise en route sur un nouveau poste
 
@@ -78,3 +77,13 @@ npm run dev              # http://localhost:3000 et /admin
 - Tout contenu éditable passe par Payload (pas de texte en dur sauf valeurs par défaut).
 - Après modification d'une collection : `npm run generate:types` puis `npm run payload migrate:create <nom>` et committer la migration.
 - Ne jamais committer `.env`, `data/` ni `media/`.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+# This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

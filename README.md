@@ -40,16 +40,19 @@ npm run dev               # http://localhost:3000 — back-office : http://local
 - **Prestations** : ajoutées / réordonnées (glisser-déposer) dans le back-office. Chacune a sa page `/prestations/<adresse>` et apparaît dans les filtres de la galerie et le formulaire.
 - **Séances à thème** : chaque thème a des dates « début / fin de mise en avant ». Pendant cette période, le **bandeau en haut du site** et le **bloc « En ce moment »** de l’accueil s’affichent automatiquement. Hors période, rien n’apparaît.
 - **Galerie** : chaque photo est rattachée à une prestation (ou à un thème → filtre « Saisonnier »). Cochez « Sur l’accueil » pour les 6 photos de la page d’accueil ; l’ordre se règle par glisser-déposer.
-- **Formulaire de contact** : chaque demande est enregistrée dans *Réservations › Demandes de contact* et envoyée par e-mail (si le SMTP est configuré). Elle peut aussi être transmise en JSON à une autre adresse (`CONTACT_WEBHOOK_URL`).
-- **Cal** : dans *Réglages du site › Réservation (Cal)*, renseignez l’adresse de votre Cal et le lien de l’événement : un bouton « Choisir un créneau en ligne » apparaît dans le bloc contact et ouvre l’agenda par-dessus le site. L’acompte en ligne se règle côté Cal (application Stripe de Cal, sur l’événement).
+- **Réservation / contact (Cal)** : dans *Réglages du site › Réservation (Cal)*, renseignez l’adresse de votre Cal et le lien de l’événement (ou `forms/…` pour un formulaire de routage Cal). Deux affichages au choix :
+  - **Formulaire Cal intégré** (par défaut) : le formulaire de réservation de Cal s’affiche directement dans le bloc contact de l’accueil, aux couleurs du site. C’est Cal qui gère les e-mails / SMS de confirmation.
+  - **Formulaire du site + bouton Cal** : le formulaire du site reste affiché, et un bouton ouvre Cal par-dessus la page.
+  - Si le lien de l’événement est vide, c’est le formulaire du site qui s’affiche.
+- **Formulaire du site** (quand Cal n’est pas intégré) : chaque demande est enregistrée dans *Réservations › Demandes de contact* et envoyée par e-mail (si le SMTP est configuré). Elle peut aussi être transmise en JSON à une autre adresse (`CONTACT_WEBHOOK_URL`).
 - **Couleur d’accent** : *Réglages du site › Apparence* (4 teintes de la maquette).
 - **Statistiques** : *Réglages du site › Statistiques* (Umami ou Plausible, sans cookies → pas de bandeau).
 - **Instagram** : renseignez `INSTAGRAM_ACCESS_TOKEN` (compte pro ou créateur) pour afficher les 6 dernières publications.
 - **Protection des photos** : clic droit et glisser-déposer désactivés sur les images (protection légère : une capture d’écran reste possible).
 
-## Déploiement sur OVH
+## Mise en ligne
 
-Le site a besoin de Node.js : il faut un **VPS** (ou un serveur dédié), pas un hébergement mutualisé. Le serveur qui héberge déjà Cal convient.
+Le site tourne avec Node.js. Hébergement actuel : **le serveur à la maison** (le même que Cal), exposé via **Nginx Proxy Manager + Cloudflare**. Passage sur un VPS (ex. OVH, ~6,50 €/mois) seulement si besoin plus tard : la procédure est la même, il suffit de copier la base et le dossier `media/`.
 
 ### 1. Première installation
 
@@ -57,39 +60,27 @@ Le site a besoin de Node.js : il faut un **VPS** (ou un serveur dédié), pas un
 # Sur le serveur (Ubuntu/Debian), en tant qu’utilisateur non root
 curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash - && sudo apt install -y nodejs
 sudo npm install -g pm2
-git clone <url-du-repo> ~/montremoitabouille && cd ~/montremoitabouille
+git clone https://github.com/GGZDEV/mmtb.git ~/montremoitabouille && cd ~/montremoitabouille
 sudo mkdir -p /var/lib/montremoitabouille && sudo chown $USER /var/lib/montremoitabouille
 cp .env.example .env && nano .env
 #   DATABASE_URL=file:/var/lib/montremoitabouille/payload.db
 #   PAYLOAD_SECRET=<longue chaîne aléatoire>
 #   NEXT_PUBLIC_SERVER_URL=https://montremoitabouille.com
-#   SMTP_* : identifiants de la boîte mail OVH (ssl0.ovh.net, port 465)
+#   SMTP_* : facultatif (inutile si les réservations passent par Cal)
 npm ci && npm run build
 pm2 start npm --name bouille -- start && pm2 save && pm2 startup
 ```
 
-Au premier démarrage, la base est créée automatiquement (migrations). Ouvrez ensuite `https://montremoitabouille.com/admin` : la première visite propose de **créer le compte administrateur**.
+Le site écoute sur le port **3000**. Au premier démarrage, la base est créée automatiquement (migrations). Ouvrez ensuite `https://montremoitabouille.com/admin` : la première visite propose de **créer le compte administrateur**.
 
-### 2. Nom de domaine et HTTPS (nginx)
+### 2. Nom de domaine et HTTPS (Nginx Proxy Manager + Cloudflare)
 
-Dans l’espace client OVH, faites pointer `montremoitabouille.com` et `www` (enregistrements A/AAAA) vers l’IP du serveur, puis :
+1. Ajoutez le domaine `montremoitabouille.com` dans Cloudflare (DNS gérés par Cloudflare, nuage orange activé).
+2. Dans Nginx Proxy Manager, créez un *Proxy Host* : domaines `montremoitabouille.com` et `www.montremoitabouille.com` → `http://<ip-du-serveur>:3000`. Activez *Websockets Support* et le certificat SSL (Let’s Encrypt ou certificat d’origine Cloudflare).
+3. Dans l’onglet *Advanced* du Proxy Host, autorisez l’envoi de photos HD : `client_max_body_size 50M;`
+4. Côté Cloudflare, mode SSL/TLS **Full (strict)**.
 
-```nginx
-server {
-  server_name montremoitabouille.com www.montremoitabouille.com;
-  client_max_body_size 50M;   # envoi de photos haute définition
-  location / {
-    proxy_pass http://127.0.0.1:3000;
-    proxy_set_header Host $host;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto $scheme;
-  }
-}
-```
-
-```bash
-sudo certbot --nginx -d montremoitabouille.com -d www.montremoitabouille.com
-```
+Conseil : si des ports de la box sont ouverts pour ça, un **Cloudflare Tunnel** (`cloudflared`) permet de les refermer et de cacher l’adresse IP de la maison.
 
 ### 3. Mettre à jour le site
 
@@ -97,7 +88,7 @@ sudo certbot --nginx -d montremoitabouille.com -d www.montremoitabouille.com
 cd ~/montremoitabouille && git pull && npm ci && npm run build && pm2 restart bouille
 ```
 
-### 4. Sauvegardes
+### 4. Sauvegardes (indispensable sur un serveur à la maison)
 
 Tout le contenu tient dans **deux éléments** : le fichier de base (`/var/lib/montremoitabouille/payload.db`) et le dossier des photos (`~/montremoitabouille/media`). Exemple de sauvegarde quotidienne (crontab) :
 
@@ -105,7 +96,7 @@ Tout le contenu tient dans **deux éléments** : le fichier de base (`/var/lib/m
 0 3 * * * sqlite3 /var/lib/montremoitabouille/payload.db ".backup /var/backups/bouille-$(date +\%u).db" && tar czf /var/backups/bouille-media-$(date +\%u).tgz -C ~/montremoitabouille media
 ```
 
-Pensez à copier ces sauvegardes hors du serveur (ex. Backup Storage OVH).
+Copiez ces sauvegardes **hors de la maison** (cloud, NAS chez quelqu’un d’autre…) : une panne de disque ou un incident ne doit pas faire perdre le site.
 
 ## Tests
 
