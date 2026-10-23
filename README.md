@@ -17,6 +17,14 @@ npm run tester -- --reset # idem en repartant d'un contenu de démonstration tou
 Ensuite : site sur http://localhost:3000, back-office sur http://localhost:3000/admin (compte affiché dans le terminal). Ctrl+C pour arrêter.
 Sur un poste neuf, il faut juste avoir cloné le dépôt une fois : `git clone https://github.com/GGZDEV/mmtb.git && cd mmtb && npm run tester`.
 
+## Voir ses modifications sur le téléphone (réseau de la maison)
+
+```bash
+npm run dev:reseau
+```
+
+Le terminal affiche l'adresse à ouvrir sur le téléphone ou un autre ordinateur (ex. `http://192.168.1.42:3000`, et `/admin` pour le back-office). Chaque modification du code s'affiche en une ou deux secondes, sans build ni mise en ligne. Utilisez cette adresse aussi sur le poste lui-même (pas `localhost`). Si le téléphone n'affiche rien, autorisez Node.js / le port 3000 dans le pare-feu du poste. Si l'adresse trouvée n'est pas la bonne : `DEV_IP=192.168.1.42 npm run dev:reseau`.
+
 ## Démarrer en local (détail)
 
 ```bash
