@@ -74,7 +74,7 @@ npm run dev               # http://localhost:3000 — back-office : http://local
 Le site est publié par **Deployer** (projet `montre-moi-ta-bouille`) sur le serveur Applications, à partir de la recette du dépôt :
 
 - `Dockerfile` : construit le site (Node 22) ; `docker/entrypoint.sh` prépare la clé secrète puis lance `next start`.
-- `compose.yaml` : un seul service, port **192.168.1.236:3200**, redémarrage automatique, mémoire limitée à 768 Mo, journaux limités (3 × 10 Mo).
+- `compose.yaml` : un seul service, port **192.168.1.236:3310**, redémarrage automatique, mémoire limitée à 768 Mo, journaux limités (3 × 10 Mo).
 - `deploy/application.json` : recette Deployer (adresse de vérification, texte attendu, adresse interne pour le domaine).
 
 **Données conservées** entre les mises à jour, dans deux volumes Docker nommés :

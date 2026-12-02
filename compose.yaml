@@ -1,4 +1,4 @@
-# Production : site + administration sur http://192.168.1.236:3200 (publié sur https://mmtb.ggz.ovh).
+# Production : site + administration sur http://192.168.1.236:3310 (publié sur https://mmtb.ggz.ovh).
 services:
   site:
     build:
@@ -8,7 +8,7 @@ services:
     image: ${APP_IMAGE:-montre-moi-ta-bouille:local}
     restart: unless-stopped
     ports:
-      - "192.168.1.236:${MMTB_PORT:-3200}:3000"
+      - "192.168.1.236:${MMTB_PORT:-3310}:3000"
     environment:
       DATABASE_URL: file:/app/data/payload.db
       NEXT_PUBLIC_SERVER_URL: https://mmtb.ggz.ovh
