@@ -69,7 +69,26 @@ npm run dev               # http://localhost:3000 — back-office : http://local
 - **Instagram** : renseignez `INSTAGRAM_ACCESS_TOKEN` (compte pro ou créateur) pour afficher les 6 dernières publications.
 - **Protection des photos** : clic droit et glisser-déposer désactivés sur les images (protection légère : une capture d’écran reste possible).
 
-## Mise en ligne
+## Mise en ligne avec Docker (https://mmtb.ggz.ovh)
+
+Le site est publié par **Deployer** (projet `montre-moi-ta-bouille`) sur le serveur Applications, à partir de la recette du dépôt :
+
+- `Dockerfile` : construit le site (Node 22) ; `docker/entrypoint.sh` prépare la clé secrète puis lance `next start`.
+- `compose.yaml` : un seul service, port **192.168.1.236:3200**, redémarrage automatique, mémoire limitée à 768 Mo, journaux limités (3 × 10 Mo).
+- `deploy/application.json` : recette Deployer (adresse de vérification, texte attendu, adresse interne pour le domaine).
+
+**Données conservées** entre les mises à jour, dans deux volumes Docker nommés :
+
+| Volume (projet `application-montre-moi-ta-bouille`) | Dans le conteneur | Contenu |
+| --- | --- | --- |
+| `donnees` | `/app/data` | base SQLite `payload.db` + clé secrète `.payload-secret` |
+| `photos` | `/app/media` | photos envoyées depuis l’admin |
+
+**Clé secrète (`PAYLOAD_SECRET`)** : elle n’est jamais dans Git. Au premier démarrage, le script d’entrée la génère au hasard et l’enregistre dans `/app/data/.payload-secret` (volume `donnees`) ; elle est relue aux démarrages suivants, donc les sessions de l’admin restent valides après une mise à jour. Pour imposer une autre clé, définir `PAYLOAD_SECRET` dans l’environnement du conteneur. Les réglages facultatifs (SMTP, Instagram, webhook) s’ajoutent dans `environment` de `compose.yaml` en référence à des variables du serveur (ex. `SMTP_PASS: ${MMTB_SMTP_PASS:-}`), jamais en clair.
+
+Au premier lancement, la base est vide (migrations appliquées automatiquement) : ouvrir `https://mmtb.ggz.ovh/admin` pour **créer le compte administrateur**. Sauvegarder les deux volumes (ex. `docker run --rm -v application-montre-moi-ta-bouille_donnees:/d -v $PWD:/b alpine tar czf /b/donnees.tgz -C /d .`).
+
+## Mise en ligne sans Docker (ancienne procédure, Node + PM2)
 
 Le site tourne avec Node.js. Hébergement actuel : **le serveur à la maison** (le même que Cal), exposé via **Nginx Proxy Manager + Cloudflare**. Passage sur un VPS (ex. OVH, ~6,50 €/mois) seulement si besoin plus tard : la procédure est la même, il suffit de copier la base et le dossier `media/`.
 

@@ -1,0 +1,13 @@
+.git
+.next
+node_modules
+data
+media
+.env
+.env*.local
+test-results
+playwright-report
+blob-report
+coverage
+*.tsbuildinfo
+next-env.d.ts

@@ -1,0 +1,28 @@
+# Production : site + administration sur http://192.168.1.236:3200 (publié sur https://mmtb.ggz.ovh).
+services:
+  site:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SERVER_URL: https://mmtb.ggz.ovh
+    image: ${APP_IMAGE:-montre-moi-ta-bouille:local}
+    restart: unless-stopped
+    ports:
+      - "192.168.1.236:${MMTB_PORT:-3200}:3000"
+    environment:
+      DATABASE_URL: file:/app/data/payload.db
+      NEXT_PUBLIC_SERVER_URL: https://mmtb.ggz.ovh
+      # PAYLOAD_SECRET : généré au premier démarrage dans le volume « donnees » (voir README).
+      # Facultatif (SMTP_*, INSTAGRAM_ACCESS_TOKEN…) : à ajouter ici en référence à des variables
+      # du serveur, ex. « SMTP_PASS: ${MMTB_SMTP_PASS:-} », jamais en clair dans le dépôt.
+    volumes:
+      - donnees:/app/data
+      - photos:/app/media
+    mem_limit: 768m
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: "3" }
+
+volumes:
+  donnees:
+  photos:
