@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { getPayload, Payload } from 'payload'
 import { beforeAll, describe, expect, it } from 'vitest'
 

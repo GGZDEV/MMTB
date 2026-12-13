@@ -22,6 +22,7 @@ import { Users } from './collections/Users'
 import { Faq } from './globals/Faq'
 import { Home } from './globals/Home'
 import { Settings } from './globals/Settings'
+import { reprendreEnAttente } from './lib/galeries/apercus'
 import { migrations } from './migrations'
 
 const filename = fileURLToPath(import.meta.url)
@@ -74,6 +75,10 @@ export default buildConfig({
   }),
   email,
   sharp,
+  onInit: async (payload) => {
+    // Galeries clients : reprend les aperçus interrompus (ex. redémarrage pendant un envoi).
+    await reprendreEnAttente(payload).catch((e) => payload.logger.warn({ err: e }, 'Reprise des aperçus impossible'))
+  },
   plugins: [
     seoPlugin({
       collections: ['prestations', 'themes', 'pages'],

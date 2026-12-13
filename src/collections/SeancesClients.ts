@@ -1,6 +1,7 @@
 import type { CollectionConfig, FieldAccess } from 'payload'
 
 import { chiffrer, empreinteToken, nouveauPin, nouveauToken } from '@/lib/galeries/securite'
+import { supprimerDossierSeance } from '@/lib/galeries/stockage'
 
 const connecte = ({ req }: { req: { user?: unknown } }) => Boolean(req.user)
 /** Champs techniques : jamais renvoyés par l'API, seulement lus par le code du serveur. */
@@ -36,6 +37,13 @@ export const SeancesClients: CollectionConfig = {
   },
   access: { create: connecte, read: connecte, update: connecte, delete: connecte },
   hooks: {
+    // Galerie supprimée : ses photos et tout son dossier de fichiers aussi.
+    beforeDelete: [
+      async ({ req, id }) => {
+        await req.payload.delete({ collection: 'photos-clients', where: { seance: { equals: id } }, req })
+        await supprimerDossierSeance(id)
+      },
+    ],
     beforeChange: [
       ({ data, operation }) => {
         // À la création : lien et PIN générés automatiquement.
@@ -109,6 +117,11 @@ export const SeancesClients: CollectionConfig = {
       admin: { description: 'Conseillé. Le PIN n’est jamais envoyé par e-mail : transmettez-le par SMS ou de vive voix.' },
     },
     { name: 'notes', label: 'Notes (privées)', type: 'textarea' },
+    {
+      name: 'televersement',
+      type: 'ui',
+      admin: { components: { Field: '/components/galeries/admin/Televersement#Televersement' } },
+    },
     {
       name: 'paiement',
       label: 'Paiement',
