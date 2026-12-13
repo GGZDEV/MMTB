@@ -12,8 +12,10 @@ import { fileURLToPath } from 'url'
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
 import { Photos } from './collections/Photos'
+import { PhotosClients } from './collections/PhotosClients'
 import { Prestations } from './collections/Prestations'
 import { Requests } from './collections/Requests'
+import { SeancesClients } from './collections/SeancesClients'
 import { Testimonials } from './collections/Testimonials'
 import { Themes } from './collections/Themes'
 import { Users } from './collections/Users'
@@ -61,7 +63,7 @@ export default buildConfig({
     supportedLanguages: { fr },
     fallbackLanguage: 'fr',
   },
-  collections: [Prestations, Themes, Photos, Testimonials, Pages, Media, Requests, Users],
+  collections: [Prestations, Themes, Photos, Testimonials, Pages, Media, Requests, SeancesClients, PhotosClients, Users],
   globals: [Home, Faq, Settings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
