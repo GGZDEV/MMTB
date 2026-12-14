@@ -20,6 +20,9 @@ const nextConfig: NextConfig = {
   images: {
     // WebP seulement : l'AVIF est bien plus long à fabriquer et gourmand en mémoire pour un gain faible.
     formats: ['image/webp'],
+    // Qualité des photos affichées. Next 16 n'autorise que 75 par défaut : trop compressé pour un studio photo.
+    // 75 reste pour les petites vignettes (Instagram), 90 pour les photos du site (voir components/Photo.tsx).
+    qualities: [75, 90],
     localPatterns: [
       {
         pathname: '/api/media/file/**',

@@ -105,6 +105,7 @@ export function Gallery({ items, categories, heading, headingId, headingHidden }
                     alt={item.alt}
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    quality={90}
                     draggable={false}
                     style={item.imgStyle ?? { objectFit: 'cover', objectPosition: item.focal }}
                   />

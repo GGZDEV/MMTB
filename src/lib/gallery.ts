@@ -18,7 +18,7 @@ export function toGalleryItems(photos: Photo[], cadrages?: unknown, edition = fa
     const img = typeof p.image === 'object' ? p.image : null
     return {
       id: p.id,
-      src: mediaSrc(img, 'card'),
+      src: mediaSrc(img, 'large'),
       full: mediaSrc(img, 'large'),
       alt: img?.alt || p.caption || 'Photo',
       caption: p.caption,
