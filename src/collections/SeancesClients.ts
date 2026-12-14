@@ -60,6 +60,11 @@ export const SeancesClients: CollectionConfig = {
   },
   fields: [
     {
+      name: 'panneau',
+      type: 'ui',
+      admin: { components: { Field: '/components/galeries/admin/PanneauSeance#PanneauSeance' } },
+    },
+    {
       name: 'statut',
       label: 'Statut',
       type: 'select',

@@ -92,6 +92,18 @@ export function Televersement() {
     setTimeout(suivant, 0)
   }
 
+  async function basculerOfferte(p: PhotosClient, offerte: boolean) {
+    setPhotos((l) => l.map((x) => (x.id === p.id ? { ...x, offerte } : x)))
+    const r = await fetch(`/api/photos-clients/${p.id}`, {
+      method: 'PATCH',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      // Une photo offerte n'est plus « en supplément ».
+      body: JSON.stringify(offerte ? { offerte, selectionnee: false } : { offerte }),
+    })
+    if (!r.ok) void charger()
+  }
+
   if (!id) return <p style={{ margin: '1rem 0' }}>Enregistrez d’abord la galerie : vous pourrez ensuite y déposer les photos.</p>
 
   const total = envois.reduce((s, e) => s + e.taille, 0)
@@ -168,7 +180,14 @@ export function Televersement() {
                   <span>{p.traitement === 'erreur' ? '⚠ Erreur' : 'Préparation…'}</span>
                 )}
               </div>
-              <figcaption style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.nomOriginal}</figcaption>
+              <figcaption style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {p.selectionnee && <span title="Choisie par le client">♥ </span>}
+                {p.nomOriginal}
+              </figcaption>
+              <label style={{ display: 'flex', gap: 4, alignItems: 'center', cursor: 'pointer' }}>
+                <input type="checkbox" checked={Boolean(p.offerte)} onChange={(e) => basculerOfferte(p, e.target.checked)} />
+                Offerte
+              </label>
             </figure>
           ))}
         </div>
