@@ -11,12 +11,11 @@ import {
   payloadGaleries,
   peutTelecharger,
   photosDeLaSeance,
-  recapitulatif,
   sessionValide,
+  tarifDeLaSeance,
   trouverSeance,
 } from '@/lib/galeries/acces'
 import { adresseIP, LIMITES, limiter } from '@/lib/galeries/limite'
-import { euroVersCentimes } from '@/lib/galeries/montant'
 
 export default async function PageGalerie({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params
@@ -63,10 +62,9 @@ export default async function PageGalerie({ params }: { params: Promise<{ token:
       token={token}
       nomClient={seance.nomClient}
       photos={vues}
-      prixUnitaireCentimes={euroVersCentimes(seance.prixUnitaire)}
+      tarif={tarifDeLaSeance(seance)}
       verrouillee={estVerrouillee(seance)}
       payee={seance.statut === 'payee'}
-      recapInitial={recapitulatif(seance, photos)}
       expireLe={seance.expireLe}
     />
   )

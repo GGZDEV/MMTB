@@ -69,7 +69,7 @@ export async function notifierSelectionValidee(payload: Payload, seance: Seances
       [
         `Photos en tout : <strong>${recap.offertes + recap.supplements}</strong> (${recap.offertes} offerte(s) + ${recap.supplements} en supplément).`,
         recap.supplements
-          ? `Montant à encaisser : <strong>${formatEuros(recap.montantCentimes)}</strong> (${recap.supplements} × ${formatEuros(recap.prixUnitaireCentimes)}). Une fois le paiement reçu, cliquez sur « Paiement reçu → débloquer ».`
+          ? `Montant à encaisser : <strong>${formatEuros(recap.montantCentimes)}</strong> (${recap.supplements} × ${formatEuros(recap.prixUnitaireCentimes)}${recap.gratuites ? `, dont ${recap.gratuites} offerte(s) par le tarif dégressif : − ${formatEuros(recap.economieCentimes)}` : ''}). Une fois le paiement reçu, cliquez sur « Paiement reçu → débloquer ».`
           : 'Rien à encaisser : le client garde ses photos offertes.',
       ],
       { texte: 'Ouvrir dans l’administration', lien: `${SITE_URL}/admin/collections/seances-clients/${seance.id}` },

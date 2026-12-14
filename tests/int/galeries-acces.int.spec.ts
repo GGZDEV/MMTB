@@ -93,6 +93,21 @@ describe('Galeries clients — accès client', () => {
     expect(sha256(await r.arrayBuffer())).toBe(sha256(originaux['offerte.jpg']))
   })
 
+  it('« tout sélectionner » et tarif dégressif calculés par le serveur', async () => {
+    const tout = [ids['supplement.jpg'], ids['autre.jpg']]
+    const r = await routeSelection(req('/selection', { method: 'POST', body: JSON.stringify({ photoIds: tout, selectionnee: true }) }), p())
+    expect((await r.json()).recap).toMatchObject({ supplements: 2, gratuites: 0, montantCentimes: 3000 })
+    // 1 photo offerte toutes les 2 : la 2e est gratuite.
+    await payload.update({ collection: 'seances-clients', id: seance.id, data: { offerteToutesLes: 2 } })
+    const r2 = await routeSelection(req('/selection', { method: 'POST', body: JSON.stringify({ photoIds: tout, selectionnee: true }) }), p())
+    expect((await r2.json()).recap).toMatchObject({ supplements: 2, gratuites: 1, economieCentimes: 1500, montantCentimes: 1500 })
+    await payload.update({ collection: 'seances-clients', id: seance.id, data: { offerteToutesLes: 5 } })
+    // Une photo offerte dans le lot : tout est refusé.
+    const r3 = await routeSelection(req('/selection', { method: 'POST', body: JSON.stringify({ photoIds: [ids['offerte.jpg'], ids['autre.jpg']], selectionnee: false }) }), p())
+    expect(r3.status).toBe(400)
+    await routeSelection(req('/selection', { method: 'POST', body: JSON.stringify({ photoIds: tout, selectionnee: false }) }), p())
+  })
+
   it('sélection, calcul du montant, verrouillage et attente de paiement', async () => {
     const choix = await routeSelection(req('/selection', { method: 'POST', body: JSON.stringify({ photoId: ids['supplement.jpg'], selectionnee: true }) }), p())
     expect((await choix.json()).recap).toMatchObject({ offertes: 1, supplements: 1, montantCentimes: 1500 })

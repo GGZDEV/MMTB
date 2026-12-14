@@ -16,7 +16,9 @@ WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 COPY --from=build --chown=node:node /app /app
 # Police pour le filigrane texte des galeries clients (l'image « slim » n'en a aucune).
-RUN apt-get update && apt-get install -y --no-install-recommends fonts-dejavu-core && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends fonts-dejavu-core fontconfig && rm -rf /var/lib/apt/lists/*
+# sharp (libvips) cherche sa configuration de polices ailleurs : on lui indique celle du système.
+ENV FONTCONFIG_PATH=/etc/fonts
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod 755 /usr/local/bin/entrypoint.sh && mkdir -p /app/data /app/media /app/galeries && chown node:node /app/data /app/media /app/galeries
 USER node

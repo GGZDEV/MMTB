@@ -91,7 +91,7 @@ Au premier lancement, la base est vide (migrations appliquées automatiquement) 
 
 ## Galeries clients (privées)
 
-Galerie privée par séance : le client ouvre un lien unique (`/galerie/<lien secret>`), saisit un code PIN (facultatif), télécharge ses photos **offertes**, choisit des photos **en supplément** (payantes) et valide. Après paiement (hors site), vous débloquez : il télécharge tout, à l’unité ou en ZIP.
+Galerie privée par séance (page client d’après la maquette « Galerie client – refonte ») : le client ouvre un lien unique (`/galerie/<lien secret>`), saisit un code PIN (facultatif), télécharge ses photos **offertes**, ajoute des photos **en supplément** (payantes, avec tarif dégressif : ex. 1 photo sur 5 offerte, jauge et offre « Toute la galerie ») et valide. Après paiement (hors site), vous débloquez : il télécharge tout, à l’unité ou en ZIP.
 
 ### Configuration (`.env` ou `environment` de `compose.yaml`)
 
@@ -110,7 +110,7 @@ Galerie privée par séance : le client ouvre un lien unique (`/galerie/<lien se
 
 ### Créer une première galerie
 
-1. Admin › **Galeries clients** › *Créer* : nom et e-mail du client, nombre de photos offertes (5), prix d’une photo en plus (15 €), PIN oui/non, expiration (60 jours). **Sauvegarder** : le lien et le PIN sont créés.
+1. Admin › **Galeries clients** › *Créer* : nom et e-mail du client, nombre de photos offertes (5), prix d’une photo en plus (15 €), **tarif dégressif** « 1 photo offerte toutes les… » (5 ; 0 = prix fixe), PIN oui/non, expiration (60 jours). **Sauvegarder** : le lien et le PIN sont créés.
 2. Glissez les JPEG HD dans la zone « Photos de la séance » (envoi 3 par 3, barre de progression). Les aperçus filigranés se préparent ensuite tout seuls.
 3. Cochez **« Offerte »** sous les photos comprises dans la séance.
 4. **Envoyer la galerie au client** : il reçoit le lien par e-mail (jamais le PIN). Transmettez le PIN par SMS (bouton *Copier*).
