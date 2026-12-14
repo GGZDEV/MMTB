@@ -92,10 +92,12 @@ export default buildConfig({
     // Thème sombre, comme le site (et le logo clair reste visible).
     theme: 'dark',
     components: {
-      // Accueil du back-office : « Que voulez-vous faire ? », choses à faire, petits guides.
+      // Polices du site + menu toujours ouvert sur ordinateur.
+      providers: ['/components/admin/Theme#Theme'],
+      // Tableau de bord : à faire, galeries clients, raccourcis, guides.
       beforeDashboard: ['/components/admin/Accueil#Accueil'],
-      // Lien « Voir le site » et bascule mode simple / mode avancé, en bas du menu.
-      afterNavLinks: ['/components/admin/LiensMenu#LiensMenu'],
+      // Menu de gauche avec icônes (remplace la liste de Payload), « Voir le site » et mode avancé.
+      beforeNavLinks: ['/components/admin/Menu#Menu'],
       graphics: {
         Logo: '/components/admin/Marque#LogoConnexion',
         Icon: '/components/admin/Marque#IconeMenu',
@@ -112,7 +114,7 @@ export default buildConfig({
           createNew: 'Ajouter',
           createNewLabel: 'Ajouter : {{label}}',
           creatingNewLabel: 'Nouveau : {{label}}',
-          dashboard: 'Accueil',
+          dashboard: 'Tableau de bord',
           save: 'Enregistrer',
         },
       },

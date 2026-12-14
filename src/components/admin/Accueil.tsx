@@ -1,66 +1,45 @@
-import type { Payload } from 'payload'
+import type { Payload, Where } from 'payload'
 
+import type { SeancesClient } from '@/payload-types'
+import { lienGalerie } from '@/lib/galeries/emails'
+import { calculerMontant, euroVersCentimes, formatEuros } from '@/lib/galeries/montant'
 import { estAvance } from '@/lib/modeAvance'
 
-type Props = { payload: Payload; user?: { name?: string | null; modeAvance?: boolean | null } | null }
+import Link from 'next/link'
 
-type Tache = { texte: string; lien: string; bouton: string; important?: boolean }
+import { CopierLien } from './CopierLien'
+
+type Props = { payload: Payload; user?: { name?: string | null; modeAvance?: boolean | null } | null }
 
 const JOUR = 86_400_000
 const aRemplir = (v: unknown) => typeof v !== 'string' || !v.trim() || /\[[^\]]+\]/.test(v)
 const dateFr = (d: string) => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })
+const dateCourte = (d?: string | null) => (d ? new Date(d).toLocaleDateString('fr-FR') : '—')
 const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`
 
-/** Les raccourcis « Que voulez-vous faire ? ». */
-const ACTIONS = [
-  {
-    titre: 'Créer une galerie client',
-    texte: 'Envoyer les photos d’une séance à une famille pour qu’elle choisisse.',
-    lien: '/admin/collections/seances-clients/create',
-  },
-  {
-    titre: 'Ajouter une photo au site',
-    texte: 'Dans la galerie du site, et éventuellement sur l’accueil.',
-    lien: '/admin/collections/photos/create',
-  },
-  {
-    titre: 'Annoncer une séance à thème',
-    texte: 'Noël, Pâques, forêt… avec un bandeau qui s’affiche aux bonnes dates.',
-    lien: '/admin/collections/themes',
-  },
-  {
-    titre: 'Modifier une prestation',
-    texte: 'Texte, photo, tarif « à partir de », ce qui est inclus.',
-    lien: '/admin/collections/prestations',
-  },
-  {
-    titre: 'Modifier la page d’accueil',
-    texte: 'Grand titre, photos du haut, « À propos », texte du contact.',
-    lien: '/admin/globals/home',
-  },
-  {
-    titre: 'Ajouter un avis client',
-    texte: 'Un gentil message reçu ? Il s’affichera sur l’accueil.',
-    lien: '/admin/collections/testimonials/create',
-  },
-  {
-    titre: 'Questions fréquentes',
-    texte: 'Ajouter ou modifier une question et sa réponse.',
-    lien: '/admin/globals/faq',
-  },
-  {
-    titre: 'Mes coordonnées',
-    texte: 'Téléphone, e-mail, adresse, Instagram, couleur du site.',
-    lien: '/admin/globals/settings',
-  },
+/** Pastille de statut d'une galerie client. */
+const STATUTS: Record<string, { texte: string; classe: string }> = {
+  brouillon: { texte: 'Brouillon', classe: 'discret' },
+  envoyee: { texte: 'Envoyée', classe: 'contour' },
+  validee: { texte: 'À valider', classe: 'accent' },
+  payee: { texte: 'Payée', classe: 'vert' },
+  expiree: { texte: 'Expirée', classe: 'discret' },
+}
+
+/** Les raccourcis du bas du tableau de bord. */
+const RACCOURCIS = [
+  { titre: 'Ajouter une photo au site', texte: 'Galerie du site ou accueil', lien: '/admin/collections/photos/create' },
+  { titre: 'Annoncer une séance à thème', texte: 'Noël, Pâques… avec bandeau', lien: '/admin/collections/themes' },
+  { titre: 'Modifier une prestation', texte: 'Texte, photo, tarif', lien: '/admin/collections/prestations' },
+  { titre: 'Ajouter un avis client', texte: 'Affiché sur l’accueil', lien: '/admin/collections/testimonials/create' },
 ]
 
 /** Petits guides pas à pas pour les tâches les plus courantes. */
 const GUIDES: { titre: string; etapes: string[] }[] = [
   {
-    titre: 'Envoyer ses photos à une famille (galerie client)',
+    titre: 'Envoyer ses photos à une famille',
     etapes: [
-      'Cliquez sur « Créer une galerie client ».',
+      'Cliquez sur « Nouvelle galerie client » (en haut du tableau de bord).',
       'Écrivez le nom et l’e-mail du client, le nombre de photos offertes et le prix d’une photo en plus, puis cliquez sur « Enregistrer » en haut à droite.',
       'Glissez vos photos (JPEG) dans le cadre « Glissez vos JPEG HD ici », en bas de la fiche. Attendez que tout soit envoyé.',
       'Cochez « Offerte » sous les photos comprises dans la séance (autant que prévu).',
@@ -69,7 +48,7 @@ const GUIDES: { titre: string; etapes: string[] }[] = [
     ],
   },
   {
-    titre: 'Mettre une photo sur la page d’accueil',
+    titre: 'Mettre une photo sur l’accueil',
     etapes: [
       'Menu « Photos du site », puis cliquez sur la photo (ou « Ajouter » pour une nouvelle).',
       'Cochez « Sur l’accueil ». L’accueil en montre 6 : décochez-en une autre si besoin.',
@@ -78,7 +57,7 @@ const GUIDES: { titre: string; etapes: string[] }[] = [
     ],
   },
   {
-    titre: 'Annoncer les mini-séances de Noël (ou une autre saison)',
+    titre: 'Annoncer les mini-séances de saison',
     etapes: [
       'Menu « Séances à thème », puis cliquez sur la séance (ou « Ajouter »).',
       'Onglet « Mise en avant » : choisissez la date de début et la date de fin de l’annonce.',
@@ -104,136 +83,273 @@ const GUIDES: { titre: string; etapes: string[] }[] = [
   },
 ]
 
-/** Accueil du back-office : bonjour, choses à faire, raccourcis et guides. */
+type LigneGalerie = {
+  seance: SeancesClient
+  nbPhotos: number
+  supplements: number
+  montant: number
+  lien: string | null
+}
+
+/** Les 5 galeries à afficher : d'abord celles « À valider », puis les plus récentes. */
+async function galeriesRecentes(payload: Payload): Promise<LigneGalerie[]> {
+  const trouver = (where: Where, limit: number) =>
+    payload.find({ collection: 'seances-clients', where, sort: '-updatedAt', limit, depth: 0 }).then((r) => r.docs)
+  const [aValider, autres] = await Promise.all([
+    trouver({ statut: { equals: 'validee' } }, 5),
+    trouver({ statut: { not_equals: 'validee' } }, 5),
+  ])
+  const seances = [...aValider, ...autres].slice(0, 5)
+  return Promise.all(
+    seances.map(async (seance) => {
+      const photos = await payload.find({
+        collection: 'photos-clients',
+        where: { seance: { equals: seance.id } },
+        select: { offerte: true, selectionnee: true },
+        pagination: false,
+        depth: 0,
+      })
+      const recap = calculerMontant(photos.docs, euroVersCentimes(seance.prixUnitaire))
+      return {
+        seance,
+        nbPhotos: photos.docs.length,
+        supplements: recap.supplements,
+        montant: recap.montantCentimes,
+        lien: seance.statut === 'envoyee' ? lienGalerie(seance) : null,
+      }
+    }),
+  )
+}
+
+/** Tableau de bord du back-office : bonjour, à faire, galeries clients, raccourcis, guides. */
 export async function Accueil({ payload, user }: Props) {
   const avance = estAvance(user)
-  const maintenant = new Date()
-  const dansUneSemaine = new Date(maintenant.getTime() + 7 * JOUR).toISOString()
+  const maintenant = new Date().toISOString()
 
-  const [demandes, aDebloquer, brouillons, expirentBientot, photosAccueil, themes, reglages, accueil] = await Promise.all([
+  const [galeries, demandes, photosAccueil, themes, reglages, accueil, expirentBientot] = await Promise.all([
+    galeriesRecentes(payload),
     payload.count({ collection: 'requests', where: { status: { equals: 'new' } } }),
-    payload.count({ collection: 'seances-clients', where: { statut: { equals: 'validee' } } }),
-    payload.count({ collection: 'seances-clients', where: { statut: { equals: 'brouillon' } } }),
-    payload.count({
-      collection: 'seances-clients',
-      where: { and: [{ statut: { equals: 'envoyee' } }, { expireLe: { less_than: dansUneSemaine } }] },
-    }),
     payload.count({ collection: 'photos', where: { featured: { equals: true } } }),
     payload.find({
       collection: 'themes',
-      where: {
-        and: [{ promoStart: { less_than_equal: maintenant.toISOString() } }, { promoEnd: { greater_than_equal: maintenant.toISOString() } }],
-      },
+      where: { and: [{ promoStart: { less_than_equal: maintenant } }, { promoEnd: { greater_than_equal: maintenant } }] },
       limit: 3,
       depth: 0,
     }),
     payload.findGlobal({ slug: 'settings', depth: 0 }),
     payload.findGlobal({ slug: 'home', depth: 0 }),
+    payload.count({
+      collection: 'seances-clients',
+      where: {
+        and: [
+          { statut: { equals: 'envoyee' } },
+          { expireLe: { less_than: new Date(new Date(maintenant).getTime() + 7 * JOUR).toISOString() } },
+        ],
+      },
+    }),
   ])
 
-  const taches: Tache[] = []
-  if (aDebloquer.totalDocs)
-    taches.push({
-      texte: `${pluriel(aDebloquer.totalDocs, 'client a', 'clients ont')} validé sa sélection : après paiement, ouvrez la galerie et cliquez sur « Paiement reçu → débloquer ».`,
-      lien: '/admin/collections/seances-clients?where[statut][equals]=validee',
-      bouton: 'Voir',
-      important: true,
-    })
-  if (demandes.totalDocs)
-    taches.push({
-      texte: `${pluriel(demandes.totalDocs, 'nouvelle demande', 'nouvelles demandes')} de contact.`,
-      lien: '/admin/collections/requests?where[status][equals]=new',
-      bouton: 'Lire',
-      important: true,
-    })
-  if (expirentBientot.totalDocs)
-    taches.push({
-      texte: `${pluriel(expirentBientot.totalDocs, 'galerie client expire', 'galeries clients expirent')} dans moins d’une semaine (ou a déjà expiré).`,
-      lien: '/admin/collections/seances-clients?where[statut][equals]=envoyee',
-      bouton: 'Voir',
-    })
-  if (brouillons.totalDocs)
-    taches.push({
-      texte: `${pluriel(brouillons.totalDocs, 'galerie client n’a', 'galeries clients n’ont')} pas encore été envoyée(s) au client.`,
-      lien: '/admin/collections/seances-clients?where[statut][equals]=brouillon',
-      bouton: 'Voir',
-    })
-  if (photosAccueil.totalDocs !== 6)
-    taches.push({
-      texte: `${pluriel(photosAccueil.totalDocs, 'photo est cochée', 'photos sont cochées')} « Sur l’accueil » : il en faut 6 pour une mosaïque complète.`,
+  // « À faire pour finir votre site » : se coche tout seul, disparaît quand tout est fait.
+  const etapes = [
+    {
+      fait: photosAccueil.totalDocs === 6,
+      texte: (
+        <>
+          Cochez <strong>6 photos « Sur l’accueil »</strong> pour une mosaïque complète{' '}
+          <span className="mmtb-discret">({photosAccueil.totalDocs} sur 6)</span>
+        </>
+      ),
       lien: '/admin/collections/photos',
-      bouton: 'Corriger',
-    })
-  if (aRemplir(reglages.firstName) || !reglages.phone || !reglages.email || aRemplir(reglages.city))
-    taches.push({
-      texte: 'Vos coordonnées ne sont pas complètes (prénom, téléphone, e-mail ou ville).',
+      bouton: 'Choisir les photos',
+    },
+    {
+      fait: !(aRemplir(reglages.firstName) || !reglages.phone || !reglages.email || aRemplir(reglages.city)),
+      texte: (
+        <>
+          Complétez vos <strong>coordonnées</strong> <span className="mmtb-discret">(prénom, téléphone, e-mail, ville)</span>
+        </>
+      ),
       lien: '/admin/globals/settings',
       bouton: 'Compléter',
-    })
-  if (aRemplir(accueil.aboutLead))
-    taches.push({ texte: 'Le texte « À propos » de l’accueil est encore à écrire.', lien: '/admin/globals/home', bouton: 'Écrire' })
+    },
+    {
+      fait: !aRemplir(accueil.aboutLead),
+      texte: (
+        <>
+          Écrivez le texte <strong>« À propos »</strong> de l’accueil
+        </>
+      ),
+      lien: '/admin/globals/home',
+      bouton: 'Écrire',
+    },
+  ]
+  const faites = etapes.filter((e) => e.fait).length
 
   const prenom = user?.name && user.name !== 'Admin' ? user.name : !aRemplir(reglages.firstName) ? reglages.firstName : ''
 
   return (
     <div className="mmtb-accueil">
-      {/* En mode simple, on cache la liste technique de Payload sous cet accueil. */}
+      {/* En mode simple, on cache la liste technique de Payload sous ce tableau de bord. */}
       {!avance && <style>{'.dashboard > :not(.mmtb-accueil){display:none !important}'}</style>}
 
-      <h1 className="mmtb-accueil__titre">Bonjour{prenom ? ` ${prenom}` : ''} !</h1>
-      <p className="mmtb-accueil__intro">
-        Ici, vous gérez le site et les galeries de vos clients. Tout ce que vous enregistrez est visible sur le site
-        immédiatement.{' '}
-        <a href="/" target="_blank" rel="noopener noreferrer">
-          Voir le site ↗
-        </a>
-      </p>
+      <header className="mmtb-accueil__entete">
+        <div>
+          <h1>Bonjour{prenom ? ` ${prenom}` : ''} !</h1>
+          <p>Tout ce que vous enregistrez est visible sur le site immédiatement.</p>
+        </div>
+        <Link prefetch={false} href="/admin/collections/seances-clients/create" className="mmtb-bouton">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          Nouvelle galerie client
+        </Link>
+      </header>
 
-      <section className="mmtb-accueil__bloc">
-        <h2>À faire</h2>
-        {taches.length ? (
-          <ul className="mmtb-taches">
-            {taches.map((t) => (
-              <li key={t.texte} className={t.important ? 'mmtb-taches__item mmtb-taches__item--important' : 'mmtb-taches__item'}>
-                <span>{t.texte}</span>
-                <a href={t.lien} className="btn btn--style-secondary btn--size-small">
-                  {t.bouton}
-                </a>
+      {(demandes.totalDocs > 0 || expirentBientot.totalDocs > 0 || themes.docs.length > 0) && (
+        <div className="mmtb-alertes">
+          {demandes.totalDocs > 0 && (
+            <Link prefetch={false} href="/admin/collections/requests?where[status][equals]=new" className="mmtb-alerte mmtb-alerte--important">
+              ✉ {pluriel(demandes.totalDocs, 'nouvelle demande', 'nouvelles demandes')} de contact <span>Lire →</span>
+            </Link>
+          )}
+          {expirentBientot.totalDocs > 0 && (
+            <Link prefetch={false} href="/admin/collections/seances-clients?where[statut][equals]=envoyee" className="mmtb-alerte">
+              ⏳ {pluriel(expirentBientot.totalDocs, 'galerie client expire', 'galeries clients expirent')} dans moins d’une semaine{' '}
+              <span>Voir →</span>
+            </Link>
+          )}
+          {themes.docs.map((t) => (
+            <Link prefetch={false} key={t.id} href={`/admin/collections/themes/${t.id}`} className="mmtb-alerte">
+              ✦ En ce moment sur le site : {t.title} (annoncée jusqu’au {dateFr(t.promoEnd as string)}) <span>Modifier →</span>
+            </Link>
+          ))}
+        </div>
+      )}
+
+      {faites < etapes.length && (
+        <section className="mmtb-carte mmtb-afaire">
+          <div className="mmtb-afaire__tete">
+            <h2>À faire pour finir votre site</h2>
+            <span className="mmtb-discret">
+              {faites} sur {etapes.length} terminé{faites > 1 ? 's' : ''}
+            </span>
+          </div>
+          <div className="mmtb-progression" aria-hidden="true">
+            <div style={{ width: `${Math.max(4, (faites / etapes.length) * 100)}%` }} />
+          </div>
+          <ul>
+            {etapes.map((e) => (
+              <li key={e.lien} className={e.fait ? 'mmtb-afaire__item mmtb-afaire__item--fait' : 'mmtb-afaire__item'}>
+                <span className="mmtb-afaire__rond" aria-hidden="true">
+                  {e.fait ? '✓' : ''}
+                </span>
+                <span className="mmtb-afaire__texte">
+                  {e.fait && <span className="mmtb-cache">Terminé : </span>}
+                  {e.texte}
+                </span>
+                {!e.fait && (
+                  <Link prefetch={false} href={e.lien} className="mmtb-lien-action mmtb-lien-action--accent">
+                    {e.bouton} →
+                  </Link>
+                )}
               </li>
             ))}
           </ul>
+        </section>
+      )}
+
+      <section className="mmtb-section">
+        <div className="mmtb-section__tete">
+          <h2>Galeries clients</h2>
+          <Link prefetch={false} href="/admin/collections/seances-clients" className="mmtb-lien-action mmtb-lien-action--accent">
+            Tout voir →
+          </Link>
+        </div>
+        {galeries.length ? (
+          <div className="mmtb-carte mmtb-tableau">
+            <table>
+              <thead>
+                <tr>
+                  <th>Client</th>
+                  <th>Photos</th>
+                  <th>Sélection</th>
+                  <th>Statut</th>
+                  <th>Expire le</th>
+                  <th>
+                    <span className="mmtb-cache">Actions</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {galeries.map(({ seance, nbPhotos, supplements, montant, lien }) => {
+                  const statut = STATUTS[seance.statut] ?? STATUTS.brouillon
+                  const fiche = `/admin/collections/seances-clients/${seance.id}`
+                  const choisie = seance.statut === 'validee' || seance.statut === 'payee'
+                  return (
+                    <tr key={seance.id}>
+                      <td>
+                        <Link prefetch={false} href={fiche} className="mmtb-tableau__nom">
+                          {seance.nomClient}
+                        </Link>
+                        <div className="mmtb-discret">Créée le {dateCourte(seance.createdAt)}</div>
+                      </td>
+                      <td>
+                        {nbPhotos} <span className="mmtb-discret">· {seance.photosOffertes} offertes</span>
+                      </td>
+                      <td>
+                        {choisie ? (
+                          <>
+                            {pluriel(supplements, 'photo', 'photos')} · <strong>{formatEuros(montant)}</strong>
+                          </>
+                        ) : (
+                          <span className="mmtb-discret">Pas encore</span>
+                        )}
+                      </td>
+                      <td>
+                        <span className={`mmtb-statut mmtb-statut--${statut.classe}`}>{statut.texte}</span>
+                      </td>
+                      <td>{dateCourte(seance.expireLe)}</td>
+                      <td className="mmtb-tableau__action">
+                        {seance.statut === 'validee' ? (
+                          <Link prefetch={false} href={fiche} className="mmtb-lien-action mmtb-lien-action--accent">
+                            Voir la sélection
+                          </Link>
+                        ) : lien ? (
+                          <CopierLien lien={lien} />
+                        ) : (
+                          <Link prefetch={false} href={fiche} className="mmtb-lien-action">
+                            {seance.statut === 'brouillon' ? 'Terminer' : 'Ouvrir'}
+                          </Link>
+                        )}
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
         ) : (
-          <p className="mmtb-accueil__ok">Rien d’urgent. Tout est à jour ✓</p>
-        )}
-        {themes.docs.length > 0 && (
-          <p className="mmtb-accueil__info">
-            En ce moment sur le site :{' '}
-            {themes.docs.map((t, i) => (
-              <span key={t.id}>
-                {i > 0 && ', '}
-                <a href={`/admin/collections/themes/${t.id}`}>{t.title}</a> (annoncée jusqu’au {dateFr(t.promoEnd as string)})
-              </span>
-            ))}
-            .
-          </p>
+          <div className="mmtb-carte mmtb-vide">
+            Aucune galerie client pour l’instant. Cliquez sur « Nouvelle galerie client » pour envoyer les photos d’une séance.
+          </div>
         )}
       </section>
 
-      <section className="mmtb-accueil__bloc">
-        <h2>Que voulez-vous faire ?</h2>
-        <div className="mmtb-actions">
-          {ACTIONS.map((a) => (
-            <a key={a.lien} href={a.lien} className="mmtb-action">
-              <strong>{a.titre}</strong>
-              <span>{a.texte}</span>
-            </a>
+      <section className="mmtb-section">
+        <h2>Raccourcis</h2>
+        <div className="mmtb-raccourcis">
+          {RACCOURCIS.map((r) => (
+            <Link prefetch={false} key={r.lien} href={r.lien} className="mmtb-carte mmtb-raccourci">
+              <strong>{r.titre}</strong>
+              <span>{r.texte}</span>
+            </Link>
           ))}
         </div>
       </section>
 
-      <section className="mmtb-accueil__bloc">
-        <h2>Comment faire… ?</h2>
-        <div className="mmtb-guides">
+      <details className="mmtb-carte mmtb-aide">
+        <summary>Besoin d’aide ? Les guides pas à pas</summary>
+        <div className="mmtb-aide__guides">
           {GUIDES.map((g) => (
             <details key={g.titre} className="mmtb-guide">
               <summary>{g.titre}</summary>
@@ -245,14 +361,13 @@ export async function Accueil({ payload, user }: Props) {
             </details>
           ))}
         </div>
-        <p className="mmtb-accueil__info">
-          Astuce : sous chaque case à remplir, une petite phrase grise explique à quoi elle sert. Le menu complet s’ouvre
-          avec le bouton ☰ en haut à gauche.
+        <p className="mmtb-discret">
+          Astuce : sous chaque case à remplir, une petite phrase grise explique à quoi elle sert.
         </p>
-      </section>
+      </details>
 
       {avance && (
-        <p className="mmtb-accueil__info">
+        <p className="mmtb-discret">
           Mode avancé activé : réglages techniques visibles (adresse des pages, référencement, Cal, statistiques,
           comptes). La liste complète est ci-dessous.
         </p>
