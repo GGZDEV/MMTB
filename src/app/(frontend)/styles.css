@@ -1507,12 +1507,51 @@ a.theme-card:hover {
 /* Agenda / formulaire Cal intégré dans le bloc contact */
 .cal-inline {
   min-width: 0;
+  font-family: var(--sans);
+  color: var(--ink);
 }
 
+/* Cadre de l'agenda : même fond, arrondis et trait que les cartes du site (aucun fond clair). */
 .cal-inline__frame {
   width: 100%;
   min-height: 560px;
   overflow: auto;
+  background: var(--surface);
+  border-radius: 24px;
+  color-scheme: dark;
+}
+
+.cal-inline__frame iframe {
+  display: block;
+  background: transparent;
+  color-scheme: dark;
+  border-radius: 24px;
+}
+
+.cal-inline .btn--primary {
+  background: var(--cal-brand, var(--accent));
+  border-color: var(--cal-brand, var(--accent));
+}
+
+.cal-inline .btn--primary:hover,
+.cal-bouton:hover {
+  filter: none;
+  border-color: var(--cal-brand-emphasis, var(--accent));
+}
+
+.cal-inline .btn--primary:hover {
+  background: var(--cal-brand-emphasis, var(--accent));
+}
+
+.cal-bouton:hover {
+  color: var(--cal-brand-emphasis, var(--accent));
+}
+
+@media (max-width: 760px) {
+  .cal-inline__frame,
+  .cal-inline__frame iframe {
+    border-radius: 16px;
+  }
 }
 
 /* Avec Cal intégré : l'agenda prend toute la largeur, sous le texte d'introduction */
@@ -1523,6 +1562,17 @@ a.theme-card:hover {
 
 .contact-card--cal .contact-intro {
   max-width: 640px;
+}
+
+/* Sur téléphone, l'agenda récupère un peu de largeur (padding de la carte réduit). */
+@media (max-width: 760px) {
+  .contact-card--cal {
+    padding: 32px 12px 12px;
+  }
+
+  .contact-card--cal .contact-intro {
+    padding: 0 12px;
+  }
 }
 
 /* ---------- Mode édition des photos (comptes connectés, « /?edition ») ---------- */

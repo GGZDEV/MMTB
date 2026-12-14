@@ -6,16 +6,20 @@ import { useActionState, useEffect, useRef } from 'react'
 import { sendContact, type ContactState } from '@/app/(frontend)/actions'
 
 type Props = {
-  sessionTypes: string[]
-  places: readonly string[]
-  sources: readonly string[]
   successMessage: string
   privacyHref?: string
 }
 
+/** Formules du type d'événement Cal « Mini-séance de Noël » (même choix que dans Cal). */
+const FORMULES = [
+  '5 photos HD retouchées offertes (1 enfant)',
+  '7 photos HD retouchées offertes (2 enfants et plus)',
+  'Je ne sais pas encore',
+]
+
 const initial: ContactState = { status: 'idle' }
 
-export function ContactForm({ sessionTypes, places, sources, successMessage, privacyHref }: Props) {
+export function ContactForm({ successMessage, privacyHref }: Props) {
   const [state, action, pending] = useActionState(sendContact, initial)
   const statusRef = useRef<HTMLParagraphElement>(null)
   const v = state.values ?? {}
@@ -74,38 +78,23 @@ export function ContactForm({ sessionTypes, places, sources, successMessage, pri
         <input type="tel" autoComplete="tel" required {...field('phone')} />
         {error('phone')}
       </div>
-      <div className="field">
-        <label htmlFor="f-sessionType">Type de séance</label>
+      <div className="field field--full">
+        <label htmlFor="f-sessionType">Nombre de photos offertes</label>
         <select {...field('sessionType')}>
-          {sessionTypes.map((t) => (
-            <option key={t}>{t}</option>
-          ))}
-        </select>
-      </div>
-      <div className="field">
-        <label htmlFor="f-wishedDate">Date souhaitée / terme</label>
-        <input type="date" {...field('wishedDate')} />
-      </div>
-      <div className="field">
-        <label htmlFor="f-place">Lieu</label>
-        <select {...field('place')}>
-          {places.map((t) => (
-            <option key={t}>{t}</option>
-          ))}
-        </select>
-      </div>
-      <div className="field">
-        <label htmlFor="f-source">Comment m’avez-vous connue ?</label>
-        <select {...field('source')}>
-          <option value="">—</option>
-          {sources.map((t) => (
+          {FORMULES.map((t) => (
             <option key={t}>{t}</option>
           ))}
         </select>
       </div>
       <div className="field field--full">
-        <label htmlFor="f-message">Parlez-moi de vous (ou de votre idée)</label>
-        <textarea rows={4} {...field('message')} />
+        <label htmlFor="f-message">Qui vient à la séance ?</label>
+        <textarea
+          rows={4}
+          required
+          placeholder="Ex : 2 adultes et 2 enfants : Léo, 3 ans et Jade, 8 mois"
+          {...field('message')}
+        />
+        {error('message')}
       </div>
       <div className="hp" aria-hidden="true">
         <label htmlFor="f-website">Ne pas remplir</label>

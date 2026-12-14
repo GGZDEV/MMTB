@@ -1137,11 +1137,11 @@ export interface Setting {
    */
   logo?: (number | null) | Media;
   /**
-   * Ex. : https://cal.mondomaine.fr (sans / à la fin). Laissez vide pour Cal.com.
+   * Ex. : https://cal.ggz.ovh (sans / à la fin). Laissez vide pour Cal.com.
    */
   calOrigin?: string | null;
   /**
-   * La fin de l’adresse de réservation, ex. : prenom/seance-decouverte (ou forms/… pour un formulaire de routage). Vide = Cal masqué.
+   * La fin de l’adresse de réservation, ex. : mmtb/seance-photos-noel (ou forms/… pour un formulaire de routage). Vide = Cal masqué.
    */
   calLink?: string | null;
   /**
