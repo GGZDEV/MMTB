@@ -23,8 +23,9 @@ import { MetaImageComponent as MetaImageComponent_a8a977ebc872c5d5ea7ee689724c08
 import { PreviewComponent as PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { IconeMenu as IconeMenu_cc2e9e8e295ea9110b3fb53fc9b72ee0 } from '../../../components/admin/Marque'
 import { LogoConnexion as LogoConnexion_cc2e9e8e295ea9110b3fb53fc9b72ee0 } from '../../../components/admin/Marque'
-import { LiensMenu as LiensMenu_87bdbe4e2ed7ea60fa53186a734d3ebe } from '../../../components/admin/LiensMenu'
 import { Accueil as Accueil_3e301ae34a54d35efb72f1840f1a18f5 } from '../../../components/admin/Accueil'
+import { Menu as Menu_f5936bde07059636f36a958f18cd37ac } from '../../../components/admin/Menu'
+import { Theme as Theme_b365a58963afdcf9ba4883b3b89c615b } from '../../../components/admin/Theme'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -54,7 +55,8 @@ export const importMap = {
   "@payloadcms/plugin-seo/client#PreviewComponent": PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "/components/admin/Marque#IconeMenu": IconeMenu_cc2e9e8e295ea9110b3fb53fc9b72ee0,
   "/components/admin/Marque#LogoConnexion": LogoConnexion_cc2e9e8e295ea9110b3fb53fc9b72ee0,
-  "/components/admin/LiensMenu#LiensMenu": LiensMenu_87bdbe4e2ed7ea60fa53186a734d3ebe,
   "/components/admin/Accueil#Accueil": Accueil_3e301ae34a54d35efb72f1840f1a18f5,
+  "/components/admin/Menu#Menu": Menu_f5936bde07059636f36a958f18cd37ac,
+  "/components/admin/Theme#Theme": Theme_b365a58963afdcf9ba4883b3b89c615b,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }
