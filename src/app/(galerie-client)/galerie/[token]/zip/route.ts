@@ -18,7 +18,11 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
   if (acces instanceof Response) return acces
   const { payload, seance } = acces
 
-  const photos = (await photosDeLaSeance(payload, seance.id)).filter((p) => peutTelecharger(seance, p))
+  // ?quoi=offertes | ajoutees (sinon : tout ce qui est téléchargeable)
+  const quoi = new URL(req.url).searchParams.get('quoi')
+  const photos = (await photosDeLaSeance(payload, seance.id))
+    .filter((p) => peutTelecharger(seance, p))
+    .filter((p) => (quoi === 'offertes' ? p.offerte : quoi === 'ajoutees' ? !p.offerte : true))
   if (!photos.length) return new Response('Aucune photo téléchargeable pour le moment.', { status: 403 })
 
   const zip = archiver('zip', { store: true, forceZip64: photos.length > 0 && photos.reduce((s, p) => s + (p.taille ?? 0), 0) > 3.5e9 })

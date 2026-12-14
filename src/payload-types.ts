@@ -160,6 +160,10 @@ export interface SeancesClient {
    */
   photosOffertes: number;
   prixUnitaire: number;
+  /**
+   * Ex. 5 : sur 5 photos ajoutées, la 5e est offerte. Mettez 0 pour un prix fixe.
+   */
+  offerteToutesLes?: number | null;
   expireLe: string;
   /**
    * Conseillé. Le PIN n’est jamais envoyé par e-mail : transmettez-le par SMS ou de vive voix.
@@ -687,6 +691,7 @@ export interface SeancesClientsSelect<T extends boolean = true> {
   email?: T;
   photosOffertes?: T;
   prixUnitaire?: T;
+  offerteToutesLes?: T;
   expireLe?: T;
   pinActif?: T;
   notes?: T;

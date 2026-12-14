@@ -106,6 +106,22 @@ export const SeancesClients: CollectionConfig = {
           admin: { width: '33%', step: 0.5 },
         },
         {
+          name: 'offerteToutesLes',
+          label: 'Tarif dégressif : 1 photo offerte toutes les…',
+          type: 'number',
+          defaultValue: 5,
+          min: 0,
+          admin: {
+            width: '33%',
+            description: 'Ex. 5 : sur 5 photos ajoutées, la 5e est offerte. Mettez 0 pour un prix fixe.',
+          },
+        },
+      ],
+    },
+    {
+      type: 'row',
+      fields: [
+        {
           name: 'expireLe',
           label: 'Date d’expiration',
           type: 'date',

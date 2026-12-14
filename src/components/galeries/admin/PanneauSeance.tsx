@@ -110,7 +110,8 @@ export function PanneauSeance() {
         {offertesCochees !== infos.photosOffertesPrevues && <span style={{ color: 'var(--theme-warning-500)' }}>⚠ cochez « Offerte » sur les photos ci-dessous</span>}
       </div>
       <div style={ligne}>
-        <strong>Choisies en supplément :</strong> {recap.supplements} × {formatEuros(recap.prixUnitaireCentimes)} ={' '}
+        <strong>Ajoutées par le client :</strong> {recap.supplements}
+        {recap.gratuites > 0 && <> (dont {recap.gratuites} offerte(s) par le tarif dégressif)</>} ={' '}
         <strong>{formatEuros(recap.montantCentimes)}</strong>
         {enAttente && <span>— paiement attendu : {formatEuros(infos.paiement?.montantAttenduCentimes ?? 0)}</span>}
       </div>

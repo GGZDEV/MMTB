@@ -3,7 +3,7 @@ import { getPayload, type Payload } from 'payload'
 
 import type { PhotosClient, SeancesClient } from '@/payload-types'
 
-import { calculerMontant, euroVersCentimes, type Recapitulatif } from './montant'
+import { calculerMontant, euroVersCentimes, normaliserTarif, type Recapitulatif, type Tarif } from './montant'
 import { dechiffrer, egalTempsConstant, empreinteToken, signer, tokenValide } from './securite'
 
 /** Règles d'accès d'une galerie client : token, PIN (session par cookie), expiration, droits de téléchargement. */
@@ -87,8 +87,12 @@ export async function photosDeLaSeance(payload: Payload, seanceId: number): Prom
   return res.docs
 }
 
+export function tarifDeLaSeance(s: Pick<SeancesClient, 'prixUnitaire' | 'offerteToutesLes'>): Tarif {
+  return normaliserTarif({ prixUnitaireCentimes: euroVersCentimes(s.prixUnitaire), offerteToutesLes: s.offerteToutesLes ?? 0 })
+}
+
 export function recapitulatif(s: SeancesClient, photos: PhotosClient[]): Recapitulatif {
-  return calculerMontant(photos, euroVersCentimes(s.prixUnitaire))
+  return calculerMontant(photos, tarifDeLaSeance(s))
 }
 
 const ENTETES_PRIVES = {
