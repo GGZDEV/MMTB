@@ -17,6 +17,23 @@ export const themeTone = (title: string, i = 0) => {
 /** Les fichiers du back-office sont servis par le site lui-même : on garde une adresse relative pour next/image. */
 export const localSrc = (url?: string | null) => (url ? url.replace(/^https?:\/\/[^/]+(?=\/api\/media\/)/, '') : null)
 
+type MediaLike = { url?: string | null; sizes?: Record<string, { url?: string | null } | undefined> | null }
+
+/**
+ * Adresse d'une version allégée créée à l'envoi (« card » 960 px, « large » 1920 px, en WebP),
+ * sinon l'original. Les originaux des appareils photo (20 Mpx, 5 à 8 Mo) sont trop lourds à
+ * retravailler à la volée : le serveur y passait jusqu'à 20 s et pouvait manquer de mémoire.
+ */
+export const mediaSrc = (img: MediaLike | null | undefined, size: 'card' | 'large'): string | null => {
+  if (!img) return null
+  const order = size === 'card' ? ['card', 'large'] : ['large', 'card']
+  for (const name of order) {
+    const url = img.sizes?.[name]?.url
+    if (url) return localSrc(url)
+  }
+  return localSrc(img.url)
+}
+
 /** Logo choisi dans le back-office (Mes coordonnées › Apparence), sinon celui fourni avec le site. */
 export const logoSrc = (logo?: unknown): string => {
   const url = logo && typeof logo === 'object' && 'url' in logo ? localSrc((logo as { url?: string | null }).url) : null

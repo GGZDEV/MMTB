@@ -6,6 +6,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 export type GalleryItem = {
   id: string | number
   src?: string | null
+  /** Version 1920 px déjà prête, affichée telle quelle dans l'agrandissement. */
+  full?: string | null
   alt: string
   caption?: string | null
   category?: string | null
@@ -123,7 +125,16 @@ export function Gallery({ items, categories, heading, headingId, headingHidden }
         {current?.src && (
           <>
             <div className="lightbox__stage">
-              <Image key={current.src} src={current.src} alt={current.alt} fill sizes="100vw" draggable={false} style={{ objectFit: 'contain' }} />
+              <Image
+                key={current.src}
+                src={current.full || current.src}
+                alt={current.alt}
+                fill
+                sizes="100vw"
+                unoptimized={Boolean(current.full)}
+                draggable={false}
+                style={{ objectFit: 'contain' }}
+              />
             </div>
             <p className="lightbox__caption">
               {current.caption || current.alt}

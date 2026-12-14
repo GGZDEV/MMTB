@@ -1,7 +1,7 @@
 import type { GalleryItem } from '@/components/Gallery'
 import type { Photo, Prestation } from '@/payload-types'
 
-import { localSrc, toneAt } from './site'
+import { mediaSrc, toneAt } from './site'
 
 export const SEASONAL = 'Saisonnier'
 
@@ -16,7 +16,8 @@ export function toGalleryItems(photos: Photo[]): GalleryItem[] {
     const img = typeof p.image === 'object' ? p.image : null
     return {
       id: p.id,
-      src: localSrc(img?.url),
+      src: mediaSrc(img, 'card'),
+      full: mediaSrc(img, 'large'),
       alt: img?.alt || p.caption || 'Photo',
       caption: p.caption,
       category: categoryOf(p),
