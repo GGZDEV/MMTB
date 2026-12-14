@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { headers } from 'next/headers'
 import Link from 'next/link'
 
 import { LIEUX, SOURCES } from '@/collections/Requests'
@@ -7,9 +8,11 @@ import { ContactForm } from '@/components/ContactForm'
 import { Gallery } from '@/components/Gallery'
 import { Instagram } from '@/components/Instagram'
 import { Photo } from '@/components/Photo'
+import { Edition, BoutonEdition } from '@/components/edition/Edition'
 import { PrestationCard, ThemeCard } from '@/components/Cards'
 import { Title } from '@/components/Title'
-import { getActiveTheme, getHome, getPhotos, getPrestations, getSettings, getTestimonials, getThemes } from '@/lib/data'
+import { cadrageDe } from '@/lib/cadrage'
+import { getActiveTheme, getClient, getHome, getPhotos, getPrestations, getSettings, getTestimonials, getThemes } from '@/lib/data'
 import { DEMO_GALLERY, galleryCategories, toGalleryItems } from '@/lib/gallery'
 import { buildMetadata } from '@/lib/seo'
 import { themeTone } from '@/lib/site'
@@ -40,7 +43,9 @@ const DEFAULT_STEPS = [
   },
 ]
 
-export default async function HomePage() {
+type PageProps = { searchParams: Promise<Record<string, string | string[] | undefined>> }
+
+export default async function HomePage({ searchParams }: PageProps) {
   const [home, settings, active, prestations, allPrestations, themes, featured, testimonials] = await Promise.all([
     getHome(),
     getSettings(),
@@ -52,9 +57,23 @@ export default async function HomePage() {
     getTestimonials(),
   ])
 
+  // Mode édition des photos : réservé aux comptes connectés au back-office (adresse « /?edition »).
+  const { user } = await (await getClient()).auth({ headers: await headers() }).catch(() => ({ user: null }))
+  const connecte = Boolean(user)
+  const edition = connecte && (await searchParams).edition !== undefined
+  const cadrages = home.cadrages
+  const cad = (cle: string) => cadrageDe(cadrages, cle)
+  const emplacement = (cle: string) => (edition ? cle : undefined)
+
   const heroImages = home.heroImages ?? []
   const steps = home.steps?.length ? home.steps : DEFAULT_STEPS
-  const galleryItems = featured.length ? toGalleryItems(featured) : DEMO_GALLERY
+  // En mode édition, les cadres vides restent affichés (jusqu'à 6) pour pouvoir y mettre une photo.
+  const featuredItems = toGalleryItems(featured, cadrages, edition)
+  const galleryItems = edition
+    ? [...featuredItems, ...DEMO_GALLERY.slice(featuredItems.length).map((d, i) => ({ ...d, slot: `accueil-galerie-${featuredItems.length + i}` }))]
+    : featured.length
+      ? featuredItems
+      : DEMO_GALLERY
   const categories = featured.length
     ? galleryCategories(galleryItems, allPrestations)
     : [...allPrestations.map((p) => p.title), 'Saisonnier']
@@ -103,6 +122,8 @@ export default async function HomePage() {
                     align={slot.center ? 'center' : 'start'}
                     sizes="(max-width: 760px) 50vw, 25vw"
                     priority
+                    cadrage={cad(`hero-${i}`)}
+                    slot={emplacement(`hero-${i}`)}
                   />
                 )
               })}
@@ -115,7 +136,7 @@ export default async function HomePage() {
       {active && tone && (
         <section id="saison" className="season-block wrap" aria-labelledby="saison-titre" data-reveal>
           <div className="season-card" style={{ background: tone.bg, border: `1px solid ${tone.border}` }}>
-            <Photo media={active.image} placeholder={`[PHOTO — ${active.title}]`} tone={tone.tone} labelColor="#C2AA96" sizes="(max-width: 900px) 100vw, 50vw" />
+            <Photo media={active.image} placeholder={`[PHOTO — ${active.title}]`} tone={tone.tone} labelColor="#C2AA96" sizes="(max-width: 900px) 100vw, 50vw" cadrage={cad(`themes-${active.id}`)} slot={emplacement(`themes-${active.id}`)} />
             <div className="season-card__body">
               <div className="btn-row" style={{ alignItems: 'center', gap: 12 }}>
                 <span className="pill">En ce moment</span>
@@ -154,7 +175,7 @@ export default async function HomePage() {
           </div>
           <div className="grid-cards">
             {prestations.map((p, i) => (
-              <PrestationCard key={p.id} prestation={p} index={i} />
+              <PrestationCard key={p.id} prestation={p} index={i} cadrage={cad(`prestations-${p.id}`)} slot={emplacement(`prestations-${p.id}`)} />
             ))}
           </div>
         </div>
@@ -171,7 +192,7 @@ export default async function HomePage() {
         </div>
         <div className="grid-cards">
           {themes.map((t, i) => (
-            <ThemeCard key={t.id} theme={t} index={i} />
+            <ThemeCard key={t.id} theme={t} index={i} cadrage={cad(`themes-${t.id}`)} slot={emplacement(`themes-${t.id}`)} />
           ))}
           {home.custom?.show !== false && (
             <article className="idea-card">
@@ -240,7 +261,7 @@ export default async function HomePage() {
       {/* À propos */}
       <section id="apropos" className="band" aria-labelledby="apropos-titre">
         <div className="wrap section about" data-reveal>
-          <Photo media={home.aboutPhoto} placeholder="[PORTRAIT DE LA PHOTOGRAPHE]" align="center" sizes="(max-width: 900px) 100vw, 50vw" />
+          <Photo media={home.aboutPhoto} placeholder="[PORTRAIT DE LA PHOTOGRAPHE]" align="center" sizes="(max-width: 900px) 100vw, 50vw" cadrage={cad('about')} slot={emplacement('about')} />
           <div className="about__text">
             <p className="eyebrow">À propos</p>
             <h2 className="h2" id="apropos-titre">
@@ -285,6 +306,8 @@ export default async function HomePage() {
           )}
         </div>
       </section>
+
+      {edition ? <Edition /> : connecte ? <BoutonEdition /> : null}
     </>
   )
 }

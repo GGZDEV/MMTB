@@ -1,6 +1,7 @@
 import Image from 'next/image'
 
 import type { Media } from '@/payload-types'
+import { type Cadrage, styleImage } from '@/lib/cadrage'
 import { mediaSrc } from '@/lib/site'
 
 type Props = {
@@ -13,6 +14,10 @@ type Props = {
   sizes?: string
   priority?: boolean
   align?: 'start' | 'center'
+  /** Cadrage choisi dans le mode édition (position + zoom). */
+  cadrage?: Cadrage | null
+  /** Emplacement modifiable en mode édition (ex. « hero-0 »). Absent hors mode édition. */
+  slot?: string
 }
 
 /**
@@ -28,10 +33,15 @@ export function Photo({
   sizes = '(max-width: 768px) 100vw, 50vw',
   priority = false,
   align = 'start',
+  cadrage,
+  slot,
 }: Props) {
   const img = typeof media === 'object' && media?.url ? media : null
   return (
-    <div className={`photo ${align === 'center' ? 'photo--center' : ''} ${className}`} style={{ background: tone }}>
+    <div className={`photo ${align === 'center' ? 'photo--center' : ''} ${className}`} style={{ background: tone }}
+      data-slot={slot}
+      data-media={slot && img ? img.id : undefined}
+    >
       {img ? (
         <Image
           src={mediaSrc(img, 'large')!}
@@ -40,7 +50,7 @@ export function Photo({
           sizes={sizes}
           priority={priority}
           draggable={false}
-          style={{ objectFit: 'cover', objectPosition: `${img.focalX ?? 50}% ${img.focalY ?? 50}%` }}
+          style={styleImage(cadrage, img.focalX, img.focalY)}
         />
       ) : (
         <span className="photo__label" style={labelColor ? { color: labelColor } : undefined}>

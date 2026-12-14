@@ -29,7 +29,8 @@ const STATUTS: Record<string, { texte: string; classe: string }> = {
 
 /** Les raccourcis du bas du tableau de bord. */
 const RACCOURCIS = [
-  { titre: 'Ajouter une photo au site', texte: 'Galerie du site ou accueil', lien: '/admin/collections/photos/create' },
+  { titre: 'Changer les photos de l’accueil', texte: 'Directement sur le site', lien: '/?edition' },
+  { titre: 'Ajouter une photo à la galerie', texte: 'Page « Galerie » du site', lien: '/admin/collections/photos/create' },
   { titre: 'Annoncer une séance à thème', texte: 'Noël, Pâques… avec bandeau', lien: '/admin/collections/themes' },
   { titre: 'Modifier une prestation', texte: 'Texte, photo, tarif', lien: '/admin/collections/prestations' },
   { titre: 'Ajouter un avis client', texte: 'Affiché sur l’accueil', lien: '/admin/collections/testimonials/create' },
@@ -51,10 +52,11 @@ const GUIDES: { titre: string; etapes: string[] }[] = [
   {
     titre: 'Mettre une photo sur l’accueil',
     etapes: [
-      'Menu « Photos du site », puis cliquez sur la photo (ou « Ajouter » pour une nouvelle).',
-      'Cochez « Sur l’accueil ». L’accueil en montre 6 : décochez-en une autre si besoin.',
-      'Si la photo est en hauteur (portrait), cochez aussi « Format haut sur l’accueil ».',
-      'Cliquez sur « Enregistrer ». C’est en ligne tout de suite.',
+      'Menu « Photos de l’accueil » : le site s’ouvre en mode édition, avec « Mes photos » à droite.',
+      'Déposez vos nouvelles photos dans le cadre « Déposez vos photos ici » (plusieurs à la fois).',
+      'Glissez une photo sur le cadre voulu (ou cliquez sur le cadre, puis sur la photo). Glissez un cadre sur un autre pour les échanger.',
+      'Pour choisir ce qui se voit : cliquez sur le cadre, puis « Recadrer ». Faites glisser la photo et réglez le zoom.',
+      'C’est enregistré et en ligne tout de suite. Cliquez sur « Terminer » pour quitter.',
     ],
   },
   {

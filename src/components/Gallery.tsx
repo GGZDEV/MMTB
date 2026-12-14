@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 export type GalleryItem = {
   id: string | number
@@ -15,6 +15,11 @@ export type GalleryItem = {
   focal?: string
   tone: string
   placeholder: string
+  /** Style de l'image (cadrage), s'il y en a un. */
+  imgStyle?: CSSProperties
+  /** Emplacement modifiable en mode édition. */
+  slot?: string
+  mediaId?: number
 }
 
 type Props = {
@@ -93,7 +98,7 @@ export function Gallery({ items, categories, heading, headingId, headingHidden }
           {visible.map((item) => {
             const cls = `gallery__item ${item.tall ? 'gallery__item--tall' : ''}`
             const inner = (
-              <div className="photo" style={{ background: item.tone }}>
+              <div className="photo" style={{ background: item.tone }} data-slot={item.slot} data-media={item.slot ? item.mediaId : undefined}>
                 {item.src ? (
                   <Image
                     src={item.src}
@@ -101,7 +106,7 @@ export function Gallery({ items, categories, heading, headingId, headingHidden }
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     draggable={false}
-                    style={{ objectFit: 'cover', objectPosition: item.focal }}
+                    style={item.imgStyle ?? { objectFit: 'cover', objectPosition: item.focal }}
                   />
                 ) : (
                   <span className="photo__label">{item.placeholder}</span>

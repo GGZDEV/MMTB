@@ -1,6 +1,7 @@
 import type { GalleryItem } from '@/components/Gallery'
 import type { Photo, Prestation } from '@/payload-types'
 
+import { cadrageDe, styleImage } from './cadrage'
 import { mediaSrc, toneAt } from './site'
 
 export const SEASONAL = 'Saisonnier'
@@ -11,7 +12,8 @@ const categoryOf = (p: Photo): string | null => {
   return null
 }
 
-export function toGalleryItems(photos: Photo[]): GalleryItem[] {
+/** `cadrages` (accueil) : cadrage de chaque photo, clé « photos-<id> ». `edition` : emplacements cliquables. */
+export function toGalleryItems(photos: Photo[], cadrages?: unknown, edition = false): GalleryItem[] {
   return photos.map((p, i) => {
     const img = typeof p.image === 'object' ? p.image : null
     return {
@@ -25,6 +27,9 @@ export function toGalleryItems(photos: Photo[]): GalleryItem[] {
       focal: `${img?.focalX ?? 50}% ${img?.focalY ?? 50}%`,
       tone: toneAt(i),
       placeholder: `[PHOTO — ${p.caption ?? 'galerie'}]`,
+      imgStyle: cadrages ? styleImage(cadrageDe(cadrages, `photos-${p.id}`), img?.focalX, img?.focalY) : undefined,
+      slot: edition ? `photos-${p.id}` : undefined,
+      mediaId: img?.id,
     }
   })
 }
