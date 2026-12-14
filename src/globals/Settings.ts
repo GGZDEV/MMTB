@@ -1,5 +1,7 @@
 import type { GlobalConfig } from 'payload'
 
+import { siAvance } from '@/lib/modeAvance'
+
 export const ACCENTS = [
   { label: 'Pêche (par défaut)', value: '#E8B48A' },
   { label: 'Vieux rose', value: '#D9A0A0' },
@@ -9,8 +11,11 @@ export const ACCENTS = [
 
 export const Settings: GlobalConfig = {
   slug: 'settings',
-  label: 'Réglages du site',
-  admin: { group: 'Réglages' },
+  label: 'Mes coordonnées',
+  admin: {
+    group: 'Réglages',
+    description: 'Vos coordonnées affichées sur le site, et l’apparence (couleur, logo).',
+  },
   access: { read: () => true },
   fields: [
     {
@@ -18,8 +23,15 @@ export const Settings: GlobalConfig = {
       tabs: [
         {
           label: 'Coordonnées',
+          description: 'Affichées dans le bloc contact et en bas de chaque page.',
           fields: [
-            { name: 'firstName', label: 'Prénom de la photographe', type: 'text', defaultValue: '[PRÉNOM]' },
+            {
+              name: 'firstName',
+              label: 'Prénom de la photographe',
+              type: 'text',
+              defaultValue: '[PRÉNOM]',
+              admin: { description: 'Les textes entre [CROCHETS] sont à remplacer par les vraies informations.' },
+            },
             {
               type: 'row',
               fields: [
@@ -37,7 +49,7 @@ export const Settings: GlobalConfig = {
               ],
             },
             { name: 'instagram', label: 'Lien Instagram', type: 'text', admin: { description: 'https://www.instagram.com/…' } },
-            { name: 'facebook', label: 'Lien Facebook', type: 'text' },
+            { name: 'facebook', label: 'Lien Facebook', type: 'text', admin: { description: 'https://www.facebook.com/…' } },
             {
               name: 'notificationEmail',
               label: 'E-mail qui reçoit les demandes',
@@ -71,6 +83,7 @@ export const Settings: GlobalConfig = {
         },
         {
           label: 'Réservation (Cal)',
+          admin: { condition: siAvance },
           description:
             'Branchez votre agenda Cal pour que les familles choisissent un créneau directement sur le site.',
           fields: [
@@ -114,6 +127,7 @@ export const Settings: GlobalConfig = {
         },
         {
           label: 'Référencement',
+          admin: { condition: siAvance },
           fields: [
             {
               name: 'siteTitle',
@@ -133,6 +147,7 @@ export const Settings: GlobalConfig = {
         },
         {
           label: 'Statistiques',
+          admin: { condition: siAvance },
           description:
             'Statistiques de visite sans cookies (Umami ou Plausible) : pas besoin de bandeau cookies.',
           fields: [

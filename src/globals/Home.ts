@@ -6,7 +6,7 @@ const sectionHead = (name: string, label: string, defaults: { title: string; tit
   type: 'group' as const,
   fields: [
     ...(defaults.eyebrow !== undefined
-      ? [{ name: 'eyebrow', label: 'Sur-titre', type: 'text' as const, defaultValue: defaults.eyebrow }]
+      ? [{ name: 'eyebrow', label: 'Sur-titre', type: 'text' as const, defaultValue: defaults.eyebrow, admin: { description: 'Petite ligne au-dessus du titre.' } }]
       : []),
     {
       type: 'row' as const,
@@ -22,16 +22,27 @@ const sectionHead = (name: string, label: string, defaults: { title: string; tit
 export const Home: GlobalConfig = {
   slug: 'home',
   label: 'Page d’accueil',
-  admin: { group: 'Pages' },
+  admin: {
+    group: 'Pages du site',
+    preview: () => '/',
+    description: 'Les textes et photos de la page d’accueil, rangés par partie (onglets ci-dessous). Les prestations, séances à thème, photos et avis s’affichent tout seuls : on les modifie dans leurs propres menus.',
+  },
   access: { read: () => true },
   fields: [
     {
       type: 'tabs',
       tabs: [
         {
-          label: 'En-tête',
+          label: 'Haut de page',
+          description: 'Le grand titre et les 4 photos tout en haut de l’accueil.',
           fields: [
-            { name: 'heroEyebrow', label: 'Sur-titre', type: 'text', defaultValue: 'Grossesse · Naissance · Bébé · Enfant' },
+            {
+              name: 'heroEyebrow',
+              label: 'Sur-titre',
+              type: 'text',
+              defaultValue: 'Grossesse · Naissance · Bébé · Enfant',
+              admin: { description: 'Petite ligne au-dessus du grand titre.' },
+            },
             {
               type: 'row',
               fields: [
@@ -59,6 +70,7 @@ export const Home: GlobalConfig = {
         },
         {
           label: 'Sections',
+          description: 'Les titres et petits textes au-dessus de chaque partie de l’accueil. Les cartes elles-mêmes se modifient dans « Prestations » et « Séances à thème ».',
           fields: [
             sectionHead('prestations', 'Prestations', {
               title: 'Les',
@@ -89,6 +101,7 @@ export const Home: GlobalConfig = {
               name: 'steps',
               label: 'Comment se passe une séance',
               type: 'array',
+              admin: { description: '4 étapes au maximum.' },
               maxRows: 4,
               labels: { singular: 'Étape', plural: 'Étapes' },
               fields: [
@@ -130,6 +143,7 @@ export const Home: GlobalConfig = {
               name: 'successMessage',
               label: 'Message après envoi',
               type: 'textarea',
+              admin: { description: 'Affiché quand quelqu’un envoie le formulaire de contact du site (pas celui de Cal).' },
               defaultValue: 'Merci ! Votre demande est bien partie. Je vous réponds sous 48 h.',
             },
           ],

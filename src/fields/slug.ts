@@ -1,5 +1,7 @@
 import type { Field } from 'payload'
 
+import { siAvance } from '@/lib/modeAvance'
+
 /** Transforme « Smash the cake » en « smash-the-cake ». */
 export const slugify = (value: string): string =>
   value
@@ -18,6 +20,7 @@ export const slugField = (sourceField = 'title'): Field => ({
   index: true,
   admin: {
     position: 'sidebar',
+    condition: siAvance,
     description: 'Rempli automatiquement depuis le titre. À ne changer qu’en connaissance de cause (les anciens liens ne marcheront plus).',
   },
   hooks: {

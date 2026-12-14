@@ -18,7 +18,7 @@ export const PhotosClients: CollectionConfig = {
   slug: 'photos-clients',
   labels: { singular: 'Photo client', plural: 'Photos clients' },
   admin: {
-    group: 'Galeries clients',
+    group: 'Mes clients',
     useAsTitle: 'nomOriginal',
     defaultColumns: ['nomOriginal', 'seance', 'offerte', 'selectionnee', 'traitement'],
     hidden: true,

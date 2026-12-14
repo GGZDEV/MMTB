@@ -3,7 +3,11 @@ import type { GlobalConfig } from 'payload'
 export const Faq: GlobalConfig = {
   slug: 'faq',
   label: 'Questions fréquentes',
-  admin: { group: 'Pages' },
+  admin: {
+    group: 'Pages du site',
+    preview: () => '/faq',
+    description: 'La page « Questions fréquentes ». Bouton « Ajouter Question » en bas pour en créer une ; attrapez la poignée ⋮⋮ pour changer l’ordre.',
+  },
   access: { read: () => true },
   fields: [
     {

@@ -1,11 +1,26 @@
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import { seoPlugin } from '@payloadcms/plugin-seo'
-import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import {
+  AlignFeature,
+  BlockquoteFeature,
+  BoldFeature,
+  FixedToolbarFeature,
+  HeadingFeature,
+  HorizontalRuleFeature,
+  InlineToolbarFeature,
+  ItalicFeature,
+  LinkFeature,
+  lexicalEditor,
+  OrderedListFeature,
+  ParagraphFeature,
+  UnderlineFeature,
+  UnorderedListFeature,
+} from '@payloadcms/richtext-lexical'
 import { fr } from '@payloadcms/translations/languages/fr'
 import fs from 'fs'
 import path from 'path'
-import { buildConfig } from 'payload'
+import { buildConfig, type Config } from 'payload'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
@@ -24,6 +39,7 @@ import { Home } from './globals/Home'
 import { Settings } from './globals/Settings'
 import { reprendreEnAttente } from './lib/galeries/apercus'
 import { planifierPurge } from './lib/galeries/purge'
+import { siAvance } from './lib/modeAvance'
 import { migrations } from './migrations'
 
 const filename = fileURLToPath(import.meta.url)
@@ -53,6 +69,18 @@ const email = process.env.SMTP_HOST
     })
   : undefined
 
+/** Le bloc « Référencement » ajouté par le plugin SEO n'apparaît qu'en mode avancé. */
+function referencementEnModeAvance(config: Config): Config {
+  for (const collection of config.collections ?? []) {
+    collection.fields = collection.fields.map((field) =>
+      'name' in field && field.name === 'meta' && field.type === 'group'
+        ? { ...field, label: 'Référencement Google', admin: { ...field.admin, condition: siAvance } }
+        : field,
+    )
+  }
+  return config
+}
+
 export default buildConfig({
   serverURL,
   admin: {
@@ -60,14 +88,57 @@ export default buildConfig({
     importMap: { baseDir: path.resolve(dirname) },
     meta: { titleSuffix: ' — Montre moi ta bouille !' },
     livePreview: undefined,
+    dateFormat: 'dd/MM/yyyy',
+    // Thème sombre, comme le site (et le logo clair reste visible).
+    theme: 'dark',
+    components: {
+      // Accueil du back-office : « Que voulez-vous faire ? », choses à faire, petits guides.
+      beforeDashboard: ['/components/admin/Accueil#Accueil'],
+      // Lien « Voir le site » et bascule mode simple / mode avancé, en bas du menu.
+      afterNavLinks: ['/components/admin/LiensMenu#LiensMenu'],
+      graphics: {
+        Logo: '/components/admin/Marque#LogoConnexion',
+        Icon: '/components/admin/Marque#IconeMenu',
+      },
+    },
   },
   i18n: {
     supportedLanguages: { fr },
     fallbackLanguage: 'fr',
+    // Quelques libellés de Payload remplacés par des mots plus simples.
+    translations: {
+      fr: {
+        general: {
+          createNew: 'Ajouter',
+          createNewLabel: 'Ajouter : {{label}}',
+          creatingNewLabel: 'Nouveau : {{label}}',
+          dashboard: 'Accueil',
+          save: 'Enregistrer',
+        },
+      },
+    },
   },
-  collections: [Prestations, Themes, Photos, Testimonials, Pages, Media, Requests, SeancesClients, PhotosClients, Users],
+  // L'ordre ici donne l'ordre du menu : Mes clients, Mon site, Pages du site, Réglages.
+  collections: [SeancesClients, Requests, Photos, Prestations, Themes, Testimonials, Media, Pages, PhotosClients, Users],
   globals: [Home, Faq, Settings],
-  editor: lexicalEditor(),
+  // Éditeur de texte réduit à l'essentiel, avec une barre d'outils toujours visible.
+  editor: lexicalEditor({
+    features: () => [
+      ParagraphFeature(),
+      HeadingFeature({ enabledHeadingSizes: ['h2', 'h3'] }),
+      BoldFeature(),
+      ItalicFeature(),
+      UnderlineFeature(),
+      UnorderedListFeature(),
+      OrderedListFeature(),
+      LinkFeature(),
+      BlockquoteFeature(),
+      AlignFeature(),
+      HorizontalRuleFeature(),
+      FixedToolbarFeature(),
+      InlineToolbarFeature(),
+    ],
+  }),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: sqliteAdapter({
@@ -90,5 +161,6 @@ export default buildConfig({
       generateTitle: ({ doc }) => `${doc?.title ?? ''} — Montre moi ta bouille !`,
       generateDescription: ({ doc }) => doc?.excerpt ?? '',
     }),
+    referencementEnModeAvance,
   ],
 })
