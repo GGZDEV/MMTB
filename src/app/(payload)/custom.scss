@@ -1,0 +1,174 @@
+/* ——— Back-office simplifié (MMTB-3) ——— */
+
+/* Textes d'aide sous les champs : un peu plus lisibles. */
+.field-description {
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.mmtb-marque {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.mmtb-icone {
+  display: block;
+  border-radius: 50%;
+}
+
+.mmtb-liens-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--theme-elevation-100);
+  font-size: 0.9rem;
+
+  a,
+  button {
+    color: var(--theme-elevation-800);
+    text-decoration: none;
+    text-align: left;
+  }
+
+  a:hover,
+  button:hover {
+    text-decoration: underline;
+  }
+
+  button {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+    color: var(--theme-elevation-500);
+  }
+}
+
+.mmtb-accueil {
+  max-width: 1100px;
+  margin-bottom: 2rem;
+
+  a {
+    color: inherit;
+  }
+
+  &__titre {
+    margin: 0 0 0.5rem;
+  }
+
+  &__intro {
+    font-size: 1.05rem;
+    margin: 0 0 1.5rem;
+  }
+
+  &__bloc {
+    margin-bottom: 2rem;
+
+    h2 {
+      font-size: 1.25rem;
+      margin: 0 0 0.75rem;
+    }
+  }
+
+  &__ok {
+    color: var(--theme-success-500);
+  }
+
+  &__info {
+    color: var(--theme-elevation-600);
+    margin-top: 0.75rem;
+  }
+}
+
+.mmtb-taches {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  &__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    background: var(--theme-elevation-50);
+    border-left: 4px solid var(--theme-elevation-300);
+
+    .btn {
+      margin: 0;
+      flex-shrink: 0;
+    }
+
+    &--important {
+      border-left-color: var(--theme-warning-500);
+      font-weight: 600;
+    }
+  }
+}
+
+.mmtb-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 0.75rem;
+}
+
+.mmtb-action {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1rem 1.1rem;
+  border-radius: 8px;
+  background: var(--theme-elevation-50);
+  border: 1px solid var(--theme-elevation-100);
+  text-decoration: none;
+  transition: border-color 0.15s, background 0.15s;
+
+  strong {
+    font-size: 1.05rem;
+  }
+
+  span {
+    color: var(--theme-elevation-600);
+    font-size: 0.9rem;
+  }
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--theme-elevation-400);
+    background: var(--theme-elevation-100);
+  }
+}
+
+.mmtb-guides {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.mmtb-guide {
+  border-radius: 6px;
+  background: var(--theme-elevation-50);
+  padding: 0.75rem 1rem;
+
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  ol {
+    margin: 0.75rem 0 0.25rem;
+    padding-left: 1.4rem;
+    line-height: 1.6;
+  }
+}

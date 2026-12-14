@@ -67,14 +67,14 @@ export interface Config {
   };
   blocks: {};
   collections: {
+    'seances-clients': SeancesClient;
+    requests: Request;
+    photos: Photo;
     prestations: Prestation;
     themes: Theme;
-    photos: Photo;
     testimonials: Testimonial;
-    pages: Page;
     media: Media;
-    requests: Request;
-    'seances-clients': SeancesClient;
+    pages: Page;
     'photos-clients': PhotosClient;
     users: User;
     'payload-kv': PayloadKv;
@@ -84,14 +84,14 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
+    'seances-clients': SeancesClientsSelect<false> | SeancesClientsSelect<true>;
+    requests: RequestsSelect<false> | RequestsSelect<true>;
+    photos: PhotosSelect<false> | PhotosSelect<true>;
     prestations: PrestationsSelect<false> | PrestationsSelect<true>;
     themes: ThemesSelect<false> | ThemesSelect<true>;
-    photos: PhotosSelect<false> | PhotosSelect<true>;
     testimonials: TestimonialsSelect<false> | TestimonialsSelect<true>;
-    pages: PagesSelect<false> | PagesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
-    requests: RequestsSelect<false> | RequestsSelect<true>;
-    'seances-clients': SeancesClientsSelect<false> | SeancesClientsSelect<true>;
+    pages: PagesSelect<false> | PagesSelect<true>;
     'photos-clients': PhotosClientsSelect<false> | PhotosClientsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -142,70 +142,120 @@ export interface UserAuthOperations {
   };
 }
 /**
- * Les séances proposées toute l’année. Glissez-déposez les lignes pour changer l’ordre d’affichage sur le site.
+ * Une galerie privée par séance. Le client reçoit un lien unique (et un code PIN que vous lui donnez vous-même), choisit ses photos en supplément, puis vous débloquez après paiement.
  *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "prestations".
+ * via the `definition` "seances-clients".
  */
-export interface Prestation {
+export interface SeancesClient {
   id: number;
-  _order?: string | null;
-  title: string;
   /**
-   * Une ou deux phrases.
+   * Change automatiquement selon les actions.
    */
-  excerpt: string;
-  image?: (number | null) | Media;
+  statut: 'brouillon' | 'envoyee' | 'validee' | 'payee' | 'expiree';
+  nomClient: string;
+  email: string;
   /**
-   * Affiché après « À partir de ». Ex. : 180 €
+   * Nombre de photos comprises dans la séance. Vous cochez vous-même lesquelles.
    */
-  priceLabel?: string | null;
-  showOnHome?: boolean | null;
+  photosOffertes: number;
+  prixUnitaire: number;
   /**
-   * Paragraphe d’introduction en haut de la page.
+   * Ex. 5 : sur 5 photos ajoutées, la 5e est offerte. Mettez 0 pour un prix fixe.
    */
-  intro?: string | null;
-  duration?: string | null;
-  photosCount?: string | null;
-  location?: string | null;
-  included?:
-    | {
-        item: string;
-        id?: string | null;
-      }[]
-    | null;
-  body?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
+  offerteToutesLes?: number | null;
+  expireLe: string;
   /**
-   * Rempli automatiquement depuis le titre. À ne changer qu’en connaissance de cause (les anciens liens ne marcheront plus).
+   * Conseillé. Le PIN n’est jamais envoyé par e-mail : transmettez-le par SMS ou de vive voix.
    */
-  slug?: string | null;
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (number | null) | Media;
+  pinActif?: boolean | null;
+  /**
+   * Pour vous seulement : le client ne les voit jamais.
+   */
+  notes?: string | null;
+  /**
+   * Rempli automatiquement (le montant est aussi affiché en haut de la fiche). Prévu pour brancher un paiement en ligne plus tard.
+   */
+  paiement?: {
+    statut?: ('aucun' | 'en_attente' | 'recu') | null;
+    mode?: 'manuel' | null;
+    reference?: string | null;
+    nbSupplements?: number | null;
+    montantAttenduCentimes?: number | null;
+    montantRecuCentimes?: number | null;
+    recuLe?: string | null;
   };
+  envoyeeLe?: string | null;
+  selectionValideeLe?: string | null;
+  debloqueeLe?: string | null;
+  fichiersPurgesLe?: string | null;
+  tokenEmpreinte?: string | null;
+  tokenChiffre?: string | null;
+  pinChiffre?: string | null;
+  pinVersion?: number | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
- * Toutes les images du site. Envoyez vos photos en haute qualité : le site génère automatiquement des versions légères pour chaque écran.
+ * Les messages reçus par le formulaire de contact du site (les réservations faites dans Cal arrivent, elles, dans Cal). Ouvrez une demande puis changez son « Statut » à droite pour vous y retrouver.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "requests".
+ */
+export interface Request {
+  id: number;
+  status?: ('new' | 'in-progress' | 'booked' | 'archived') | null;
+  fullName?: string | null;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  sessionType?: string | null;
+  wishedDate?: string | null;
+  place?: ('Au studio' | 'À domicile' | 'En extérieur' | 'Je ne sais pas encore') | null;
+  source?:
+    ('Instagram' | 'Facebook' | 'Google' | 'Bouche-à-oreille' | 'Maternité / professionnel de santé' | 'Autre') | null;
+  message?: string | null;
+  consent: boolean;
+  /**
+   * Visible uniquement ici.
+   */
+  notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Les photos de la page « Galerie » du site. Pour en ajouter une : bouton « Ajouter » en haut à droite. Pour changer l’ordre : attrapez une ligne par la poignée ⋮⋮ et glissez-la. Cochez « Sur l’accueil » pour les 6 photos de la page d’accueil.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "photos".
+ */
+export interface Photo {
+  id: number;
+  _order?: string | null;
+  image: number | Media;
+  /**
+   * Facultatif. Sert aussi de nom dans cette liste. Ex. : Léa, 10 jours
+   */
+  caption?: string | null;
+  prestation?: (number | null) | Prestation;
+  /**
+   * À la place d’une prestation. Classée dans le filtre « Saisonnier ».
+   */
+  theme?: (number | null) | Theme;
+  /**
+   * L’accueil montre 6 photos : cochez-en 6 en tout.
+   */
+  featured?: boolean | null;
+  /**
+   * Pour une photo en portrait : elle prend deux rangées dans la mosaïque.
+   */
+  tall?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Toutes les images déjà envoyées sur le site. Vous n’avez en général pas besoin de venir ici : on ajoute une photo directement depuis la fiche qui l’utilise (prestation, galerie…). Envoyez vos photos en haute qualité : le site crée tout seul des versions légères.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
@@ -261,6 +311,78 @@ export interface Media {
       filename?: string | null;
     };
   };
+}
+/**
+ * Les séances proposées toute l’année (naissance, grossesse…). Cliquez sur un nom pour le modifier. Pour changer l’ordre sur le site : attrapez une ligne par la poignée ⋮⋮ et glissez-la.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "prestations".
+ */
+export interface Prestation {
+  id: number;
+  _order?: string | null;
+  title: string;
+  /**
+   * Une ou deux phrases.
+   */
+  excerpt: string;
+  image?: (number | null) | Media;
+  /**
+   * Affiché après « À partir de ». Ex. : 180 €
+   */
+  priceLabel?: string | null;
+  showOnHome?: boolean | null;
+  /**
+   * Paragraphe d’introduction en haut de la page.
+   */
+  intro?: string | null;
+  /**
+   * Ex. : 2 à 3 h
+   */
+  duration?: string | null;
+  /**
+   * Ex. : 15 photos
+   */
+  photosCount?: string | null;
+  /**
+   * Ex. : Studio ou domicile
+   */
+  location?: string | null;
+  included?:
+    | {
+        item: string;
+        id?: string | null;
+      }[]
+    | null;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Rempli automatiquement depuis le titre. À ne changer qu’en connaissance de cause (les anciens liens ne marcheront plus).
+   */
+  slug?: string | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+  };
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * Les mini-séances saisonnières (Noël, forêt…). Renseignez des dates de mise en avant : le bandeau en haut du site s’affiche tout seul pendant cette période.
@@ -335,33 +457,8 @@ export interface Theme {
   createdAt: string;
 }
 /**
- * Les photos de la galerie. Glissez-déposez pour choisir l’ordre. Cochez « Sur l’accueil » pour les 6 photos de la page d’accueil.
+ * Les avis affichés sur l’accueil. Copiez le message d’une cliente (avec son accord) et décochez « Afficher sur le site » pour le masquer sans le supprimer.
  *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "photos".
- */
-export interface Photo {
-  id: number;
-  _order?: string | null;
-  image: number | Media;
-  /**
-   * Facultatif. Sert aussi de nom dans cette liste.
-   */
-  caption?: string | null;
-  prestation?: (number | null) | Prestation;
-  /**
-   * Classée dans le filtre « Saisonnier ».
-   */
-  theme?: (number | null) | Theme;
-  featured?: boolean | null;
-  /**
-   * Pour une photo en portrait : elle prend deux rangées dans la mosaïque.
-   */
-  tall?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "testimonials".
  */
@@ -379,7 +476,7 @@ export interface Testimonial {
   createdAt: string;
 }
 /**
- * Pages de texte : mentions légales, CGV, confidentialité…
+ * Pages de texte simples : mentions légales, conditions générales de vente, confidentialité… Elles sont reliées en bas de chaque page du site.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
@@ -419,86 +516,6 @@ export interface Page {
   createdAt: string;
 }
 /**
- * Les messages reçus via le formulaire du site. Vous recevez aussi un e-mail à chaque nouvelle demande.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "requests".
- */
-export interface Request {
-  id: number;
-  status?: ('new' | 'in-progress' | 'booked' | 'archived') | null;
-  fullName?: string | null;
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone: string;
-  sessionType?: string | null;
-  wishedDate?: string | null;
-  place?: ('Au studio' | 'À domicile' | 'En extérieur' | 'Je ne sais pas encore') | null;
-  source?:
-    ('Instagram' | 'Facebook' | 'Google' | 'Bouche-à-oreille' | 'Maternité / professionnel de santé' | 'Autre') | null;
-  message?: string | null;
-  consent: boolean;
-  /**
-   * Visible uniquement ici.
-   */
-  notes?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Une galerie privée par séance. Le client reçoit un lien unique (et un code PIN que vous lui donnez vous-même), choisit ses photos en supplément, puis vous débloquez après paiement.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "seances-clients".
- */
-export interface SeancesClient {
-  id: number;
-  /**
-   * Change automatiquement selon les actions.
-   */
-  statut: 'brouillon' | 'envoyee' | 'validee' | 'payee' | 'expiree';
-  nomClient: string;
-  email: string;
-  /**
-   * Nombre de photos comprises dans la séance. Vous cochez vous-même lesquelles.
-   */
-  photosOffertes: number;
-  prixUnitaire: number;
-  /**
-   * Ex. 5 : sur 5 photos ajoutées, la 5e est offerte. Mettez 0 pour un prix fixe.
-   */
-  offerteToutesLes?: number | null;
-  expireLe: string;
-  /**
-   * Conseillé. Le PIN n’est jamais envoyé par e-mail : transmettez-le par SMS ou de vive voix.
-   */
-  pinActif?: boolean | null;
-  notes?: string | null;
-  /**
-   * Rempli automatiquement. Prévu pour brancher un paiement en ligne plus tard.
-   */
-  paiement?: {
-    statut?: ('aucun' | 'en_attente' | 'recu') | null;
-    mode?: 'manuel' | null;
-    reference?: string | null;
-    nbSupplements?: number | null;
-    montantAttenduCentimes?: number | null;
-    montantRecuCentimes?: number | null;
-    recuLe?: string | null;
-  };
-  envoyeeLe?: string | null;
-  selectionValideeLe?: string | null;
-  debloqueeLe?: string | null;
-  fichiersPurgesLe?: string | null;
-  tokenEmpreinte?: string | null;
-  tokenChiffre?: string | null;
-  pinChiffre?: string | null;
-  pinVersion?: number | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "photos-clients".
  */
@@ -526,12 +543,18 @@ export interface PhotosClient {
   createdAt: string;
 }
 /**
+ * Les personnes qui peuvent se connecter au back-office.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
   id: number;
   name?: string | null;
+  /**
+   * Affiche les réglages techniques (adresse des pages, référencement Google, Cal, statistiques, comptes…). À laisser décoché pour un usage au quotidien. Se change aussi avec le lien en bas du menu.
+   */
+  modeAvance?: boolean | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -577,6 +600,18 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
+        relationTo: 'seances-clients';
+        value: number | SeancesClient;
+      } | null)
+    | ({
+        relationTo: 'requests';
+        value: number | Request;
+      } | null)
+    | ({
+        relationTo: 'photos';
+        value: number | Photo;
+      } | null)
+    | ({
         relationTo: 'prestations';
         value: number | Prestation;
       } | null)
@@ -585,28 +620,16 @@ export interface PayloadLockedDocument {
         value: number | Theme;
       } | null)
     | ({
-        relationTo: 'photos';
-        value: number | Photo;
-      } | null)
-    | ({
         relationTo: 'testimonials';
         value: number | Testimonial;
-      } | null)
-    | ({
-        relationTo: 'pages';
-        value: number | Page;
       } | null)
     | ({
         relationTo: 'media';
         value: number | Media;
       } | null)
     | ({
-        relationTo: 'requests';
-        value: number | Request;
-      } | null)
-    | ({
-        relationTo: 'seances-clients';
-        value: number | SeancesClient;
+        relationTo: 'pages';
+        value: number | Page;
       } | null)
     | ({
         relationTo: 'photos-clients';
@@ -657,6 +680,78 @@ export interface PayloadMigration {
   batch?: number | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seances-clients_select".
+ */
+export interface SeancesClientsSelect<T extends boolean = true> {
+  statut?: T;
+  nomClient?: T;
+  email?: T;
+  photosOffertes?: T;
+  prixUnitaire?: T;
+  offerteToutesLes?: T;
+  expireLe?: T;
+  pinActif?: T;
+  notes?: T;
+  paiement?:
+    | T
+    | {
+        statut?: T;
+        mode?: T;
+        reference?: T;
+        nbSupplements?: T;
+        montantAttenduCentimes?: T;
+        montantRecuCentimes?: T;
+        recuLe?: T;
+      };
+  envoyeeLe?: T;
+  selectionValideeLe?: T;
+  debloqueeLe?: T;
+  fichiersPurgesLe?: T;
+  tokenEmpreinte?: T;
+  tokenChiffre?: T;
+  pinChiffre?: T;
+  pinVersion?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "requests_select".
+ */
+export interface RequestsSelect<T extends boolean = true> {
+  status?: T;
+  fullName?: T;
+  firstName?: T;
+  lastName?: T;
+  email?: T;
+  phone?: T;
+  sessionType?: T;
+  wishedDate?: T;
+  place?: T;
+  source?: T;
+  message?: T;
+  consent?: T;
+  notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "photos_select".
+ */
+export interface PhotosSelect<T extends boolean = true> {
+  _order?: T;
+  image?: T;
+  caption?: T;
+  prestation?: T;
+  theme?: T;
+  featured?: T;
+  tall?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -729,21 +824,6 @@ export interface ThemesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "photos_select".
- */
-export interface PhotosSelect<T extends boolean = true> {
-  _order?: T;
-  image?: T;
-  caption?: T;
-  prestation?: T;
-  theme?: T;
-  featured?: T;
-  tall?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "testimonials_select".
  */
 export interface TestimonialsSelect<T extends boolean = true> {
@@ -752,25 +832,6 @@ export interface TestimonialsSelect<T extends boolean = true> {
   author?: T;
   session?: T;
   published?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "pages_select".
- */
-export interface PagesSelect<T extends boolean = true> {
-  title?: T;
-  body?: T;
-  inFooter?: T;
-  slug?: T;
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -838,58 +899,20 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "requests_select".
+ * via the `definition` "pages_select".
  */
-export interface RequestsSelect<T extends boolean = true> {
-  status?: T;
-  fullName?: T;
-  firstName?: T;
-  lastName?: T;
-  email?: T;
-  phone?: T;
-  sessionType?: T;
-  wishedDate?: T;
-  place?: T;
-  source?: T;
-  message?: T;
-  consent?: T;
-  notes?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "seances-clients_select".
- */
-export interface SeancesClientsSelect<T extends boolean = true> {
-  statut?: T;
-  nomClient?: T;
-  email?: T;
-  photosOffertes?: T;
-  prixUnitaire?: T;
-  offerteToutesLes?: T;
-  expireLe?: T;
-  pinActif?: T;
-  notes?: T;
-  paiement?:
+export interface PagesSelect<T extends boolean = true> {
+  title?: T;
+  body?: T;
+  inFooter?: T;
+  slug?: T;
+  meta?:
     | T
     | {
-        statut?: T;
-        mode?: T;
-        reference?: T;
-        nbSupplements?: T;
-        montantAttenduCentimes?: T;
-        montantRecuCentimes?: T;
-        recuLe?: T;
+        title?: T;
+        description?: T;
+        image?: T;
       };
-  envoyeeLe?: T;
-  selectionValideeLe?: T;
-  debloqueeLe?: T;
-  fichiersPurgesLe?: T;
-  tokenEmpreinte?: T;
-  tokenChiffre?: T;
-  pinChiffre?: T;
-  pinVersion?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -922,6 +945,7 @@ export interface PhotosClientsSelect<T extends boolean = true> {
  */
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
+  modeAvance?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -981,11 +1005,16 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * Les textes et photos de la page d’accueil, rangés par partie (onglets ci-dessous). Les prestations, séances à thème, photos et avis s’affichent tout seuls : on les modifie dans leurs propres menus.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "home".
  */
 export interface Home {
   id: number;
+  /**
+   * Petite ligne au-dessus du grand titre.
+   */
   heroEyebrow?: string | null;
   heroTitle?: string | null;
   heroTitleEm?: string | null;
@@ -1005,6 +1034,9 @@ export interface Home {
     text?: string | null;
   };
   themes?: {
+    /**
+     * Petite ligne au-dessus du titre.
+     */
     eyebrow?: string | null;
     title?: string | null;
     titleEm?: string | null;
@@ -1014,6 +1046,9 @@ export interface Home {
     show?: boolean | null;
     text?: string | null;
   };
+  /**
+   * 4 étapes au maximum.
+   */
   steps?:
     | {
         title: string;
@@ -1028,11 +1063,16 @@ export interface Home {
    */
   aboutText?: string | null;
   contactText?: string | null;
+  /**
+   * Affiché quand quelqu’un envoie le formulaire de contact du site (pas celui de Cal).
+   */
   successMessage?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
 /**
+ * La page « Questions fréquentes ». Bouton « Ajouter Question » en bas pour en créer une ; attrapez la poignée ⋮⋮ pour changer l’ordre.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "faq".
  */
@@ -1050,11 +1090,16 @@ export interface Faq {
   createdAt?: string | null;
 }
 /**
+ * Vos coordonnées affichées sur le site, et l’apparence (couleur, logo).
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "settings".
  */
 export interface Setting {
   id: number;
+  /**
+   * Les textes entre [CROCHETS] sont à remplacer par les vraies informations.
+   */
   firstName?: string | null;
   email?: string | null;
   phone?: string | null;
@@ -1066,6 +1111,9 @@ export interface Setting {
    * https://www.instagram.com/…
    */
   instagram?: string | null;
+  /**
+   * https://www.facebook.com/…
+   */
   facebook?: string | null;
   /**
    * Si vide, l’e-mail ci-dessus est utilisé.

@@ -7,8 +7,9 @@ export const Themes: CollectionConfig = {
   labels: { singular: 'Séance à thème', plural: 'Séances à thème' },
   orderable: true,
   admin: {
-    group: 'Contenu',
+    group: 'Mon site',
     useAsTitle: 'title',
+    preview: (doc) => `/seances-a-theme/${doc.slug}`,
     defaultColumns: ['title', 'period', 'promoStart', 'promoEnd'],
     description:
       'Les mini-séances saisonnières (Noël, forêt…). Renseignez des dates de mise en avant : le bandeau en haut du site s’affiche tout seul pendant cette période.',
@@ -20,6 +21,7 @@ export const Themes: CollectionConfig = {
       tabs: [
         {
           label: 'Carte',
+          description: 'Ce qui apparaît dans la liste des séances à thème.',
           fields: [
             { name: 'title', label: 'Nom', type: 'text', required: true },
             {
@@ -35,7 +37,7 @@ export const Themes: CollectionConfig = {
         {
           label: 'Mise en avant',
           description:
-            'Pendant ces dates, un bandeau et un grand bloc « En ce moment » apparaissent sur l’accueil.',
+            'Pour annoncer la séance : choisissez une date de début et de fin. Entre ces deux dates, un bandeau en haut du site et un grand bloc « En ce moment » sur l’accueil apparaissent tout seuls, puis disparaissent après la date de fin. Laissez vide pour ne pas l’annoncer.',
           fields: [
             {
               type: 'row',

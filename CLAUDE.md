@@ -45,11 +45,12 @@ Ce fichier résume tout ce qui a été décidé lors de la création du site, po
 
 - Accueil fidèle à la maquette, desktop et mobile (vérifié en captures d'écran).
 - Pages : `/prestations`, `/prestations/[slug]`, `/seances-a-theme`, `/seances-a-theme/[slug]`, `/galerie`, `/faq`, `/[slug]` (pages simples : mentions légales, CGV, confidentialité), 404.
-- Back-office en français : Prestations, Séances à thème, Galerie, Avis clients, Pages simples, Images, Demandes de contact, Comptes ; contenus uniques Page d'accueil, Questions fréquentes, Réglages du site (coordonnées, couleur, Cal, SEO, statistiques).
+- Back-office en français : Galeries clients, Demandes de contact, Photos du site, Prestations, Séances à thème, Avis clients, Bibliothèque d'images, Pages légales, Comptes ; contenus uniques Page d'accueil, Questions fréquentes, Mes coordonnées (coordonnées, couleur, logo ; en mode avancé : Cal, SEO, statistiques).
 - Formulaire : validation, enregistrement dans « Demandes de contact », e-mail de notification (si SMTP configuré), transfert JSON optionnel (`CONTACT_WEBHOOK_URL`). Testé.
-- Cal : intégré dans le bloc contact (par défaut) ou bouton qui ouvre Cal par-dessus le site, au choix dans *Réglages du site › Réservation (Cal)*. Thème sombre + couleur d'accent du site. **Non testé avec la vraie instance** (seulement vérifié que le script Cal se charge depuis la bonne adresse).
+- Cal : intégré dans le bloc contact (par défaut) ou bouton qui ouvre Cal par-dessus le site, au choix dans *Mes coordonnées › Réservation (Cal)* (mode avancé). Thème sombre + couleur d'accent du site. **Non testé avec la vraie instance** (seulement vérifié que le script Cal se charge depuis la bonne adresse).
 - SEO : métadonnées par page (plugin SEO de Payload), Open Graph, sitemap, robots, données structurées (ProfessionalService, Service, FAQPage, fil d'Ariane).
-- **Logo** (rond, blanc semi-transparent, fourni le 22/10/2026) : en-tête (avec le nom à côté), pied de page, icônes d'onglet/téléphone, données structurées. Remplaçable dans *Réglages du site › Apparence*.
+- **Logo** (rond, blanc semi-transparent, fourni le 22/10/2026) : en-tête (avec le nom à côté), pied de page, icônes d'onglet/téléphone, données structurées. Remplaçable dans *Mes coordonnées › Apparence*.
+- **Back-office v2 (MMTB-3, 14/12/2026)** : accueil guidé (À faire, raccourcis, guides pas à pas), menu rangé par usage (Mes clients / Mon site / Pages du site / Réglages), aides sous chaque champ, thème sombre + logo. **Mode simple par défaut** (réglages techniques masqués) et **mode avancé par compte** (lien en bas du menu) pour le propriétaire. Voir README « Back-office : mode simple et mode avancé ».
 - `npm run tester` : script de test en une commande (voir plus bas).
 - `npm run seed` : contenu de démonstration + 12 photos factices générées. Build de production OK.
 

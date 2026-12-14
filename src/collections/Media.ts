@@ -2,11 +2,11 @@ import type { CollectionConfig } from 'payload'
 
 export const Media: CollectionConfig = {
   slug: 'media',
-  labels: { singular: 'Image', plural: 'Images' },
+  labels: { singular: 'Image', plural: 'Bibliothèque d’images' },
   admin: {
-    group: 'Contenu',
+    group: 'Mon site',
     description:
-      'Toutes les images du site. Envoyez vos photos en haute qualité : le site génère automatiquement des versions légères pour chaque écran.',
+      'Toutes les images déjà envoyées sur le site. Vous n’avez en général pas besoin de venir ici : on ajoute une photo directement depuis la fiche qui l’utilise (prestation, galerie…). Envoyez vos photos en haute qualité : le site crée tout seul des versions légères.',
   },
   access: {
     read: () => true,

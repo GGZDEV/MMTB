@@ -4,12 +4,13 @@ import { slugField } from '@/fields/slug'
 
 export const Pages: CollectionConfig = {
   slug: 'pages',
-  labels: { singular: 'Page simple', plural: 'Pages simples' },
+  labels: { singular: 'Page légale', plural: 'Pages légales' },
   admin: {
-    group: 'Contenu',
+    group: 'Pages du site',
     useAsTitle: 'title',
+    preview: (doc) => `/${doc.slug}`,
     defaultColumns: ['title', 'slug', 'inFooter'],
-    description: 'Pages de texte : mentions légales, CGV, confidentialité…',
+    description: 'Pages de texte simples : mentions légales, conditions générales de vente, confidentialité… Elles sont reliées en bas de chaque page du site.',
   },
   access: { read: () => true },
   fields: [

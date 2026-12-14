@@ -38,7 +38,7 @@ npm run dev               # http://localhost:3000 — back-office : http://local
 
 | Dossier | Contenu |
 | --- | --- |
-| `src/collections/` | Les types de contenu du back-office : prestations, séances à thème, galerie, avis, pages simples, images, demandes de contact, comptes |
+| `src/collections/` | Les types de contenu du back-office : prestations, séances à thème, galerie, avis, pages légales, images, demandes de contact, galeries clients, comptes |
 | `src/globals/` | Contenus uniques : page d’accueil, FAQ, réglages du site |
 | `src/app/(frontend)/` | Les pages du site public |
 | `src/components/` | Les blocs réutilisables (en-tête, galerie, formulaire…) |
@@ -53,19 +53,29 @@ npm run dev               # http://localhost:3000 — back-office : http://local
 3. `npm run payload migrate:create nom-du-changement` (crée la migration de la base).
 4. Committer la migration : elle s’applique toute seule au démarrage en production.
 
+## Back-office : mode simple et mode avancé
+
+Le back-office est pensé pour une personne qui ne connaît pas les sites web :
+
+- **Accueil** (`/admin`) : « Bonjour ! », une liste **À faire** calculée toute seule (galeries à débloquer après paiement, nouvelles demandes, galeries qui expirent ou pas encore envoyées, nombre de photos de l'accueil ≠ 6, coordonnées ou « À propos » encore entre crochets), des raccourcis **Que voulez-vous faire ?** et des petits guides **Comment faire… ?** (`src/components/admin/Accueil.tsx`).
+- **Menu rangé par usage** : *Mes clients* (galeries clients, demandes de contact), *Mon site* (photos, prestations, séances à thème, avis, bibliothèque d'images), *Pages du site* (accueil, FAQ, pages légales), *Réglages* (coordonnées). L'ordre vient de l'ordre des collections dans `src/payload.config.ts`.
+- **Mode simple** (par défaut) : les réglages techniques sont masqués — adresse des pages, bloc « Référencement Google », onglets Cal / Référencement / Statistiques des réglages, bloc « Paiement » des galeries clients, onglet API, comptes, liste technique de l'accueil.
+- **Mode avancé** : lien « Mode avancé (technique) » en bas du menu (ou case *Comptes › Mode avancé*). Réglage **par compte** : chacun garde le sien. Ce n'est qu'un affichage, pas une sécurité. Pour cacher un nouveau champ en mode simple : `admin: { condition: siAvance }` (`src/lib/modeAvance.ts`).
+- Aussi : thème sombre comme le site, logo du studio, libellés Payload simplifiés (« Ajouter », « Enregistrer »), dates en jj/mm/aaaa, éditeur de texte réduit à l'essentiel avec barre d'outils visible, icône d'aperçu ↗ qui ouvre la page sur le site.
+
 ## Fonctionnement côté métier
 
 - **Prestations** : ajoutées / réordonnées (glisser-déposer) dans le back-office. Chacune a sa page `/prestations/<adresse>` et apparaît dans les filtres de la galerie et le formulaire.
 - **Séances à thème** : chaque thème a des dates « début / fin de mise en avant ». Pendant cette période, le **bandeau en haut du site** et le **bloc « En ce moment »** de l’accueil s’affichent automatiquement. Hors période, rien n’apparaît.
 - **Galerie** : chaque photo est rattachée à une prestation (ou à un thème → filtre « Saisonnier »). Cochez « Sur l’accueil » pour les 6 photos de la page d’accueil ; l’ordre se règle par glisser-déposer.
-- **Réservation / contact (Cal)** : dans *Réglages du site › Réservation (Cal)*, renseignez l’adresse de votre Cal et le lien de l’événement (ou `forms/…` pour un formulaire de routage Cal). Deux affichages au choix :
+- **Réservation / contact (Cal)** : dans *Mes coordonnées › Réservation (Cal)* (mode avancé), renseignez l’adresse de votre Cal et le lien de l’événement (ou `forms/…` pour un formulaire de routage Cal). Deux affichages au choix :
   - **Formulaire Cal intégré** (par défaut) : le formulaire de réservation de Cal s’affiche directement dans le bloc contact de l’accueil, aux couleurs du site. C’est Cal qui gère les e-mails / SMS de confirmation.
   - **Formulaire du site + bouton Cal** : le formulaire du site reste affiché, et un bouton ouvre Cal par-dessus la page.
   - Si le lien de l’événement est vide, c’est le formulaire du site qui s’affiche.
 - **Formulaire du site** (quand Cal n’est pas intégré) : chaque demande est enregistrée dans *Réservations › Demandes de contact* et envoyée par e-mail (si le SMTP est configuré). Elle peut aussi être transmise en JSON à une autre adresse (`CONTACT_WEBHOOK_URL`).
-- **Couleur d’accent** : *Réglages du site › Apparence* (4 teintes de la maquette).
-- **Logo** : *Réglages du site › Apparence › Logo* (PNG carré, fond transparent, en clair). Sans logo choisi, c’est `public/logo.png` qui s’affiche. Les icônes d’onglet / téléphone sont `src/app/icon.png` et `src/app/apple-icon.png`.
-- **Statistiques** : *Réglages du site › Statistiques* (Umami ou Plausible, sans cookies → pas de bandeau).
+- **Couleur d’accent** : *Mes coordonnées › Apparence* (4 teintes de la maquette).
+- **Logo** : *Mes coordonnées › Apparence › Logo* (PNG carré, fond transparent, en clair). Sans logo choisi, c’est `public/logo.png` qui s’affiche. Les icônes d’onglet / téléphone sont `src/app/icon.png` et `src/app/apple-icon.png`.
+- **Statistiques** : *Mes coordonnées › Statistiques* (mode avancé) (Umami ou Plausible, sans cookies → pas de bandeau).
 - **Instagram** : renseignez `INSTAGRAM_ACCESS_TOKEN` (compte pro ou créateur) pour afficher les 6 dernières publications.
 - **Protection des photos** : clic droit et glisser-déposer désactivés sur les images (protection légère : une capture d’écran reste possible).
 
@@ -103,7 +113,7 @@ Galerie privée par séance (page client d’après la maquette « Galerie clien
 | `GALERIES_FILIGRANE_LOGO` | chemin d’un logo PNG (prioritaire sur le texte) | — |
 | `GALERIES_FILIGRANE_OPACITE` | opacité du filigrane (0.05 à 1) | `0.3` |
 | `GALERIES_PURGE_JOURS` | jours après l’expiration avant suppression des fichiers | `90` |
-| `PHOTOGRAPHE_EMAIL` | reçoit « sélection validée » | e-mail de notification des *Réglages du site* |
+| `PHOTOGRAPHE_EMAIL` | reçoit « sélection validée » | e-mail de notification de *Mes coordonnées* |
 | `SMTP_*` | envoi des e-mails (sans SMTP : écrits dans les journaux) | — |
 
 ⚠ Les liens et PIN sont **chiffrés avec `PAYLOAD_SECRET`** : si cette clé change, tous les liens de galerie existants cessent de fonctionner (régénérez-les depuis l’admin).

@@ -15,11 +15,12 @@ export const Requests: CollectionConfig = {
   slug: 'requests',
   labels: { singular: 'Demande de contact', plural: 'Demandes de contact' },
   admin: {
-    group: 'Réservations',
+    group: 'Mes clients',
     useAsTitle: 'fullName',
-    defaultColumns: ['fullName', 'sessionType', 'wishedDate', 'status', 'createdAt'],
-    description: 'Les messages reçus via le formulaire du site. Vous recevez aussi un e-mail à chaque nouvelle demande.',
+    defaultColumns: ['fullName', 'status', 'sessionType', 'wishedDate', 'createdAt'],
+    description: 'Les messages reçus par le formulaire de contact du site (les réservations faites dans Cal arrivent, elles, dans Cal). Ouvrez une demande puis changez son « Statut » à droite pour vous y retrouver.',
   },
+  defaultSort: '-createdAt',
   access: {
     // Les visiteurs passent par le formulaire du site (côté serveur), jamais par l'API directement.
     create: ({ req }) => Boolean(req.user),

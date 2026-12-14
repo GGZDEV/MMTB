@@ -59,7 +59,7 @@ export async function envoyerLienClient(payload: Payload, seance: SeancesClient)
 /** À la photographe, quand le client valide sa sélection. */
 export async function notifierSelectionValidee(payload: Payload, seance: SeancesClient, recap: Recapitulatif): Promise<void> {
   const to = await emailPhotographe(payload)
-  if (!to) return payload.logger.warn('Aucune adresse pour prévenir la photographe (PHOTOGRAPHE_EMAIL ou Réglages du site).')
+  if (!to) return payload.logger.warn('Aucune adresse pour prévenir la photographe (PHOTOGRAPHE_EMAIL ou Mes coordonnées).')
   const nom = echapper(seance.nomClient)
   await payload.sendEmail({
     to,

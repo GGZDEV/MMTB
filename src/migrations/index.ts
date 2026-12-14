@@ -2,7 +2,8 @@ import * as migration_20261021_214737_initial from './20261021_214737_initial';
 import * as migration_20261022_080257_cal_integre from './20261022_080257_cal_integre';
 import * as migration_20261022_110706_logo from './20261022_110706_logo';
 import * as migration_20261213_212106_galeries_clients from './20261213_212106_galeries_clients';
-import * as migration_20261214_135925_tarif_degressif from './20261214_135925_tarif_degressif';
+import * as migration_20261214_132449_mode_avance from './20261214_132449_mode_avance';
+import * as migration_20261214_151455_tarif_degressif from './20261214_151455_tarif_degressif';
 
 export const migrations = [
   {
@@ -26,8 +27,13 @@ export const migrations = [
     name: '20261213_212106_galeries_clients',
   },
   {
-    up: migration_20261214_135925_tarif_degressif.up,
-    down: migration_20261214_135925_tarif_degressif.down,
-    name: '20261214_135925_tarif_degressif'
+    up: migration_20261214_132449_mode_avance.up,
+    down: migration_20261214_132449_mode_avance.down,
+    name: '20261214_132449_mode_avance',
+  },
+  {
+    up: migration_20261214_151455_tarif_degressif.up,
+    down: migration_20261214_151455_tarif_degressif.down,
+    name: '20261214_151455_tarif_degressif'
   },
 ];
