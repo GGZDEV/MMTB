@@ -2,6 +2,7 @@ import type { CollectionConfig, FieldAccess } from 'payload'
 
 import { chiffrer, empreinteToken, nouveauPin, nouveauToken } from '@/lib/galeries/securite'
 import { supprimerDossierSeance } from '@/lib/galeries/stockage'
+import { siAvance } from '@/lib/modeAvance'
 
 const connecte = ({ req }: { req: { user?: unknown } }) => Boolean(req.user)
 /** Champs techniques : jamais renvoyés par l'API, seulement lus par le code du serveur. */
@@ -29,7 +30,7 @@ export const SeancesClients: CollectionConfig = {
   slug: 'seances-clients',
   labels: { singular: 'Galerie client', plural: 'Galeries clients' },
   admin: {
-    group: 'Galeries clients',
+    group: 'Mes clients',
     useAsTitle: 'nomClient',
     defaultColumns: ['nomClient', 'statut', 'expireLe', 'createdAt'],
     description:
@@ -121,7 +122,7 @@ export const SeancesClients: CollectionConfig = {
       defaultValue: true,
       admin: { description: 'Conseillé. Le PIN n’est jamais envoyé par e-mail : transmettez-le par SMS ou de vive voix.' },
     },
-    { name: 'notes', label: 'Notes (privées)', type: 'textarea' },
+    { name: 'notes', label: 'Notes (privées)', type: 'textarea', admin: { description: 'Pour vous seulement : le client ne les voit jamais.' } },
     {
       name: 'televersement',
       type: 'ui',
@@ -131,7 +132,10 @@ export const SeancesClients: CollectionConfig = {
       name: 'paiement',
       label: 'Paiement',
       type: 'group',
-      admin: { description: 'Rempli automatiquement. Prévu pour brancher un paiement en ligne plus tard.' },
+      admin: {
+        description: 'Rempli automatiquement (le montant est aussi affiché en haut de la fiche). Prévu pour brancher un paiement en ligne plus tard.',
+        condition: siAvance,
+      },
       fields: [
         {
           type: 'row',

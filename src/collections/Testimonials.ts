@@ -5,9 +5,10 @@ export const Testimonials: CollectionConfig = {
   labels: { singular: 'Avis client', plural: 'Avis clients' },
   orderable: true,
   admin: {
-    group: 'Contenu',
+    group: 'Mon site',
     useAsTitle: 'author',
     defaultColumns: ['author', 'session', 'published'],
+    description: 'Les avis affichés sur l’accueil. Copiez le message d’une cliente (avec son accord) et décochez « Afficher sur le site » pour le masquer sans le supprimer.',
   },
   access: { read: () => true },
   fields: [

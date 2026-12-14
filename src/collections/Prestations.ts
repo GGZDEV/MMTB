@@ -7,11 +7,13 @@ export const Prestations: CollectionConfig = {
   labels: { singular: 'Prestation', plural: 'Prestations' },
   orderable: true,
   admin: {
-    group: 'Contenu',
+    group: 'Mon site',
     useAsTitle: 'title',
+    // Icône « Aperçu » (à côté d'Enregistrer) : ouvre la page sur le site.
+    preview: (doc) => `/prestations/${doc.slug}`,
     defaultColumns: ['title', 'priceLabel', 'showOnHome'],
     description:
-      'Les séances proposées toute l’année. Glissez-déposez les lignes pour changer l’ordre d’affichage sur le site.',
+      'Les séances proposées toute l’année (naissance, grossesse…). Cliquez sur un nom pour le modifier. Pour changer l’ordre sur le site : attrapez une ligne par la poignée ⋮⋮ et glissez-la.',
   },
   access: { read: () => true },
   fields: [
@@ -47,6 +49,7 @@ export const Prestations: CollectionConfig = {
         },
         {
           label: 'Page détaillée',
+          description: 'La page qui s’ouvre quand on clique sur la prestation.',
           fields: [
             {
               name: 'intro',
@@ -57,9 +60,9 @@ export const Prestations: CollectionConfig = {
             {
               type: 'row',
               fields: [
-                { name: 'duration', label: 'Durée', type: 'text', admin: { width: '33%' } },
-                { name: 'photosCount', label: 'Photos livrées', type: 'text', admin: { width: '33%' } },
-                { name: 'location', label: 'Lieu', type: 'text', admin: { width: '33%' } },
+                { name: 'duration', label: 'Durée', type: 'text', admin: { width: '33%', description: 'Ex. : 2 à 3 h' } },
+                { name: 'photosCount', label: 'Photos livrées', type: 'text', admin: { width: '33%', description: 'Ex. : 15 photos' } },
+                { name: 'location', label: 'Lieu', type: 'text', admin: { width: '33%', description: 'Ex. : Studio ou domicile' } },
               ],
             },
             {
