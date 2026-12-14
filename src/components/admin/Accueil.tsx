@@ -2,7 +2,8 @@ import type { Payload, Where } from 'payload'
 
 import type { SeancesClient } from '@/payload-types'
 import { lienGalerie } from '@/lib/galeries/emails'
-import { calculerMontant, euroVersCentimes, formatEuros } from '@/lib/galeries/montant'
+import { tarifDeLaSeance } from '@/lib/galeries/acces'
+import { calculerMontant, formatEuros } from '@/lib/galeries/montant'
 import { estAvance } from '@/lib/modeAvance'
 
 import Link from 'next/link'
@@ -109,7 +110,7 @@ async function galeriesRecentes(payload: Payload): Promise<LigneGalerie[]> {
         pagination: false,
         depth: 0,
       })
-      const recap = calculerMontant(photos.docs, euroVersCentimes(seance.prixUnitaire))
+      const recap = calculerMontant(photos.docs, tarifDeLaSeance(seance))
       return {
         seance,
         nbPhotos: photos.docs.length,
