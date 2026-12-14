@@ -29,6 +29,9 @@ export const Home: GlobalConfig = {
   },
   access: { read: () => true },
   fields: [
+    // Cadrage de chaque photo de l'accueil (position et zoom), réglé depuis le mode édition du site.
+    // Clé = emplacement (ex. « hero-0 », « about », « prestations-3 »).
+    { name: 'cadrages', type: 'json', admin: { hidden: true } },
     {
       type: 'tabs',
       tabs: [
@@ -64,7 +67,7 @@ export const Home: GlobalConfig = {
               maxRows: 4,
               labels: { singular: 'Photo', plural: 'Photos' },
               admin: { description: 'Dans l’ordre : grande en haut à gauche, petite en bas à gauche, petite en haut à droite, grande en bas à droite.' },
-              fields: [{ name: 'image', label: 'Photo', type: 'upload', relationTo: 'media', required: true }],
+              fields: [{ name: 'image', label: 'Photo', type: 'upload', relationTo: 'media' }],
             },
           ],
         },

@@ -100,6 +100,7 @@ export function MenuLiens({ avance, userId, galeriesAValider, demandes, nouvelle
     ...(demandes > 0 || avance
       ? [{ href: '/admin/collections/requests', label: 'Demandes de contact', icone: 'demandes', pastille: nouvellesDemandes }]
       : []),
+    { href: '/?edition', label: 'Photos de l’accueil', icone: 'home' },
     { href: '/admin/collections/photos', label: 'Photos du site', icone: 'photos' },
     { href: '/admin/collections/themes', label: 'Séances à thème', icone: 'themes' },
     { href: '/admin/collections/prestations', label: 'Prestations & tarifs', icone: 'prestations' },

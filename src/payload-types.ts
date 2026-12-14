@@ -1012,6 +1012,15 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
  */
 export interface Home {
   id: number;
+  cadrages?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   /**
    * Petite ligne au-dessus du grand titre.
    */
@@ -1024,7 +1033,7 @@ export interface Home {
    */
   heroImages?:
     | {
-        image: number | Media;
+        image?: (number | null) | Media;
         id?: string | null;
       }[]
     | null;
@@ -1157,6 +1166,7 @@ export interface Setting {
  * via the `definition` "home_select".
  */
 export interface HomeSelect<T extends boolean = true> {
+  cadrages?: T;
   heroEyebrow?: T;
   heroTitle?: T;
   heroTitleEm?: T;
