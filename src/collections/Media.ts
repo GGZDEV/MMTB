@@ -26,11 +26,12 @@ export const Media: CollectionConfig = {
   upload: {
     mimeTypes: ['image/*'],
     focalPoint: true,
-    // Versions générées à l'envoi, en WebP pour alléger les pages.
+    // Versions générées à l'envoi, en WebP. Ce sont les « sources » que le site redimensionne ensuite :
+    // elles doivent rester très fidèles (qualité 92), sinon la photo est compressée deux fois et perd en netteté.
     imageSizes: [
-      { name: 'thumbnail', width: 480, formatOptions: { format: 'webp', options: { quality: 80 } } },
-      { name: 'card', width: 960, formatOptions: { format: 'webp', options: { quality: 80 } } },
-      { name: 'large', width: 1920, formatOptions: { format: 'webp', options: { quality: 82 } } },
+      { name: 'thumbnail', width: 480, formatOptions: { format: 'webp', options: { quality: 85 } } },
+      { name: 'card', width: 960, formatOptions: { format: 'webp', options: { quality: 92 } } },
+      { name: 'large', width: 2560, withoutEnlargement: true, formatOptions: { format: 'webp', options: { quality: 92 } } },
       {
         name: 'og',
         width: 1200,

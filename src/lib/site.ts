@@ -20,7 +20,7 @@ export const localSrc = (url?: string | null) => (url ? url.replace(/^https?:\/\
 type MediaLike = { url?: string | null; sizes?: Record<string, { url?: string | null } | undefined> | null }
 
 /**
- * Adresse d'une version allégée créée à l'envoi (« card » 960 px, « large » 1920 px, en WebP),
+ * Adresse d'une version allégée créée à l'envoi (« card » 960 px, « large » 2560 px, en WebP qualité 92),
  * sinon l'original. Les originaux des appareils photo (20 Mpx, 5 à 8 Mo) sont trop lourds à
  * retravailler à la volée : le serveur y passait jusqu'à 20 s et pouvait manquer de mémoire.
  */

@@ -21,10 +21,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const HERO_SLOTS = [
-  { label: '[PHOTO — maternité, contre-jour]', tone: '#3A2A21', cls: 'mosaic__tall arch-top', center: true },
-  { label: '[PHOTO — smash the cake]', tone: '#4A3427', cls: 'mosaic__short', labelColor: '#C2AA96' },
-  { label: '[PHOTO — naissance]', tone: '#2C211B', cls: 'mosaic__short' },
-  { label: '[PHOTO — enfant / bain de lait]', tone: '#33261F', cls: 'mosaic__tall arch-bottom', center: true },
+  { label: '[PHOTO — maternité, contre-jour]', tone: '#3A2A21', cls: 'mosaic__tall arch-top', center: true, ratio: 0.8 },
+  { label: '[PHOTO — smash the cake]', tone: '#4A3427', cls: 'mosaic__short', labelColor: '#C2AA96', ratio: 1.6 },
+  { label: '[PHOTO — naissance]', tone: '#2C211B', cls: 'mosaic__short', ratio: 1.6 },
+  { label: '[PHOTO — enfant / bain de lait]', tone: '#33261F', cls: 'mosaic__tall arch-bottom', center: true, ratio: 0.8 },
 ]
 
 const DEFAULT_STEPS = [
@@ -119,6 +119,7 @@ export default async function HomePage({ searchParams }: PageProps) {
                     className={slot.cls}
                     align={slot.center ? 'center' : 'start'}
                     sizes="(max-width: 760px) 50vw, 25vw"
+                    ratio={slot.ratio}
                     priority
                     cadrage={cad(`hero-${i}`)}
                     slot={emplacement(`hero-${i}`)}
