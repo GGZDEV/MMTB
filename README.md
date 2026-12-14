@@ -84,7 +84,7 @@ Le back-office est pensé pour une personne qui ne connaît pas les sites web :
 
 Le site est publié par **Deployer** (projet `montre-moi-ta-bouille`) sur le serveur Applications, à partir de la recette du dépôt :
 
-- `Dockerfile` : construit le site (Node 22) ; `docker/entrypoint.sh` prépare la clé secrète puis lance `next start`.
+- `Dockerfile` : construit le site (Node 22, serveur Next « standalone » : image légère, seuls les modules utilisés) ; `docker/entrypoint.sh` prépare la clé secrète puis lance `node server.js`.
 - `compose.yaml` : un seul service, port **192.168.1.236:3310**, redémarrage automatique, mémoire limitée à 1 Go (préparation des aperçus des galeries clients), journaux limités (3 × 10 Mo).
 - `deploy/application.json` : recette Deployer (adresse de vérification, texte attendu, adresse interne pour le domaine).
 

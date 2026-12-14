@@ -7,6 +7,8 @@ const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
 const nextConfig: NextConfig = {
+  // Image Docker légère : le serveur et les seuls modules utilisés (voir Dockerfile), pas tout node_modules.
+  output: 'standalone',
   // Mode dev seulement : adresses du réseau local autorisées à ouvrir le site (téléphone, tablette…).
   // Sans ça, Next bloque le JavaScript du mode dev et /admin reste blanc. Voir « npm run dev:reseau ».
   allowedDevOrigins: [
