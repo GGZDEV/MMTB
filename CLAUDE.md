@@ -30,8 +30,8 @@ Ce fichier résume tout ce qui a été décidé lors de la création du site, po
 - Bandeau saisonnier : **affichage automatique selon des dates de début/fin** saisies dans le back-office.
 - Nouvelles prestations : pas prévues tout de suite, mais **doit rester possible sans code** (fait : collection `prestations`).
 - Galerie : même nombre de photos que la maquette sur l'accueil (6, cochées « Sur l'accueil »), galerie complète qui grandit avec les ajouts, **ordre manuel**, **agrandissement plein écran**. Le propriétaire pensait que le filtre pouvait rester « visuel » : il a été rendu **fonctionnel** (à confirmer avec lui).
-- Images : optimisées (WebP/AVIF) ✔, **protégées** (clic droit/glisser désactivés ✔ ; filigrane ✘ pas fait).
-- Galerie privée clients : le propriétaire préfère **la développer dans le site** (mieux qu'un lien WeTransfer), mais **plus tard**. Idée : lien privé + mot de passe, sélection de favoris, téléchargement ZIP, date d'expiration. Alternative si besoin rapide : Pixieset (gratuit jusqu'à 3 Go).
+- Images : optimisées (WebP/AVIF) ✔, **protégées** (clic droit/glisser désactivés ✔ ; filigrane ✘ pas fait sur le site public, ✔ sur les galeries clients).
+- Galeries clients (MMTB-2, décembre 2026) : **faites dans le site** (voir README « Galeries clients »). Décisions : la photographe **coche elle-même les X photos offertes** (téléchargeables tout de suite) ; le client choisit des **suppléments** parmi les autres, dans **une seule galerie**. Lien et PIN **chiffrés** (clé dérivée de `PAYLOAD_SECRET`) pour qu'aucune galerie ne fuite. Gabarit séparé `(galerie-client)` **sans statistiques** (le lien est secret). Mémoire Docker passée à 1 Go.
 - Contact : le propriétaire utilise **Cal auto-hébergé**. Il voulait soit intégrer Cal, soit envoyer le formulaire par API. Champs voulus : nom, prénom, téléphone, e-mail, lieu, « comment avez-vous connu le studio », consentement RGPD (+ type de séance, date/terme, message). Message de confirmation après envoi : oui. Anti-spam : « on passe par Cal » (un piège à robots invisible a quand même été ajouté).
 - Contact / réservation (décision du 22/10/2026) : le propriétaire a **déjà un formulaire de réservation dans Cal** qui envoie e-mails et SMS → on **intègre Cal directement dans le bloc contact** (réglage « Affichage sur le site » = intégré, par défaut). Pas d'autres e-mails à envoyer depuis le site pour l'instant. Le formulaire du site reste disponible en secours (si pas de lien Cal, ou mode « bouton »).
 - Pas d'envoi des infos par API vers Cal : l'API de Cal crée des réservations (il faut un créneau), pas des demandes de contact → l'intégration directe est plus simple et plus fiable.
@@ -58,9 +58,9 @@ Ce fichier résume tout ce qui a été décidé lors de la création du site, po
 1. **Mise en ligne** sur le serveur maison (Nginx Proxy Manager + Cloudflare) + achat du domaine — procédure dans `README.md`. Mettre en place les **sauvegardes hors de la maison**.
 2. **Cal** : renseigner l'adresse de l'instance et le lien du formulaire de réservation dans le back-office, puis vérifier l'affichage intégré (hauteur, couleurs). Vérifier que l'instance Cal autorise l'intégration dans le domaine du site.
 3. **Instagram** : créer un jeton (compte pro/créateur) ; il expire tous les 60 jours → prévoir un renouvellement automatique.
-4. **Filigrane** sur les photos (non fait).
+4. **Filigrane** sur les photos du site public (non fait ; fait pour les galeries clients).
 5. **Avis Google** (actuellement avis saisis à la main).
-6. **Galerie privée clients** : à développer plus tard (voir plus haut).
+6. **Galeries clients** : faites. À régler en production : SMTP (`SMTP_*`) et `PHOTOGRAPHE_EMAIL` dans `compose.yaml` ; sauvegarder le volume `galeries`.
 7. Remplacer tous les `[ENTRE CROCHETS]`, les photos factices et rédiger mentions légales / CGV.
 
 ## Pour tester (demande du propriétaire)

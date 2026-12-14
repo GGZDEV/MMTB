@@ -1,4 +1,4 @@
-import { cookies } from 'next/headers'
+import { cookies, headers } from 'next/headers'
 import { notFound } from 'next/navigation'
 
 import { EcranPin } from '@/components/galeries/client/EcranPin'
@@ -15,10 +15,20 @@ import {
   sessionValide,
   trouverSeance,
 } from '@/lib/galeries/acces'
+import { adresseIP, LIMITES, limiter } from '@/lib/galeries/limite'
 import { euroVersCentimes } from '@/lib/galeries/montant'
 
 export default async function PageGalerie({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params
+  const ip = adresseIP(new Request('http://x', { headers: await headers() }))
+  if (!limiter(`page:${ip}`, LIMITES.page.max, LIMITES.page.fenetreMs)) {
+    return (
+      <section className="gc-message">
+        <h1>Un instant…</h1>
+        <p>Trop de tentatives depuis votre connexion. Réessayez dans quelques minutes.</p>
+      </section>
+    )
+  }
   const payload = await payloadGaleries()
   const seance = await trouverSeance(payload, token)
   if (!seance) notFound()

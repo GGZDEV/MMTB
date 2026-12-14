@@ -74,7 +74,7 @@ npm run dev               # http://localhost:3000 — back-office : http://local
 Le site est publié par **Deployer** (projet `montre-moi-ta-bouille`) sur le serveur Applications, à partir de la recette du dépôt :
 
 - `Dockerfile` : construit le site (Node 22) ; `docker/entrypoint.sh` prépare la clé secrète puis lance `next start`.
-- `compose.yaml` : un seul service, port **192.168.1.236:3310**, redémarrage automatique, mémoire limitée à 768 Mo, journaux limités (3 × 10 Mo).
+- `compose.yaml` : un seul service, port **192.168.1.236:3310**, redémarrage automatique, mémoire limitée à 1 Go (préparation des aperçus des galeries clients), journaux limités (3 × 10 Mo).
 - `deploy/application.json` : recette Deployer (adresse de vérification, texte attendu, adresse interne pour le domaine).
 
 **Données conservées** entre les mises à jour, dans deux volumes Docker nommés :
@@ -83,10 +83,50 @@ Le site est publié par **Deployer** (projet `montre-moi-ta-bouille`) sur le ser
 | --- | --- | --- |
 | `donnees` | `/app/data` | base SQLite `payload.db` + clé secrète `.payload-secret` |
 | `photos` | `/app/media` | photos envoyées depuis l’admin |
+| `galeries` | `/app/galeries` | galeries clients : originaux HD, aperçus filigranés, miniatures |
 
 **Clé secrète (`PAYLOAD_SECRET`)** : elle n’est jamais dans Git. Au premier démarrage, le script d’entrée la génère au hasard et l’enregistre dans `/app/data/.payload-secret` (volume `donnees`) ; elle est relue aux démarrages suivants, donc les sessions de l’admin restent valides après une mise à jour. Pour imposer une autre clé, définir `PAYLOAD_SECRET` dans l’environnement du conteneur. Les réglages facultatifs (SMTP, Instagram, webhook) s’ajoutent dans `environment` de `compose.yaml` en référence à des variables du serveur (ex. `SMTP_PASS: ${MMTB_SMTP_PASS:-}`), jamais en clair.
 
-Au premier lancement, la base est vide (migrations appliquées automatiquement) : ouvrir `https://mmtb.ggz.ovh/admin` pour **créer le compte administrateur**. Sauvegarder les deux volumes (ex. `docker run --rm -v application-montre-moi-ta-bouille_donnees:/d -v $PWD:/b alpine tar czf /b/donnees.tgz -C /d .`).
+Au premier lancement, la base est vide (migrations appliquées automatiquement) : ouvrir `https://mmtb.ggz.ovh/admin` pour **créer le compte administrateur**. Sauvegarder les trois volumes (ex. `docker run --rm -v application-montre-moi-ta-bouille_donnees:/d -v $PWD:/b alpine tar czf /b/donnees.tgz -C /d .`).
+
+## Galeries clients (privées)
+
+Galerie privée par séance : le client ouvre un lien unique (`/galerie/<lien secret>`), saisit un code PIN (facultatif), télécharge ses photos **offertes**, choisit des photos **en supplément** (payantes) et valide. Après paiement (hors site), vous débloquez : il télécharge tout, à l’unité ou en ZIP.
+
+### Configuration (`.env` ou `environment` de `compose.yaml`)
+
+| Variable | Rôle | Par défaut |
+| --- | --- | --- |
+| `GALERIES_DIR` | dossier des fichiers, **hors du dossier public** — à sauvegarder | `./data/galeries` (Docker : `/app/galeries`) |
+| `GALERIES_TAILLE_MAX_MO` | taille maximale d’une photo | `100` |
+| `GALERIES_FILIGRANE_TEXTE` | texte du filigrane des aperçus | `Montre moi ta bouille !` |
+| `GALERIES_FILIGRANE_LOGO` | chemin d’un logo PNG (prioritaire sur le texte) | — |
+| `GALERIES_FILIGRANE_OPACITE` | opacité du filigrane (0.05 à 1) | `0.3` |
+| `GALERIES_PURGE_JOURS` | jours après l’expiration avant suppression des fichiers | `90` |
+| `PHOTOGRAPHE_EMAIL` | reçoit « sélection validée » | e-mail de notification des *Réglages du site* |
+| `SMTP_*` | envoi des e-mails (sans SMTP : écrits dans les journaux) | — |
+
+⚠ Les liens et PIN sont **chiffrés avec `PAYLOAD_SECRET`** : si cette clé change, tous les liens de galerie existants cessent de fonctionner (régénérez-les depuis l’admin).
+
+### Créer une première galerie
+
+1. Admin › **Galeries clients** › *Créer* : nom et e-mail du client, nombre de photos offertes (5), prix d’une photo en plus (15 €), PIN oui/non, expiration (60 jours). **Sauvegarder** : le lien et le PIN sont créés.
+2. Glissez les JPEG HD dans la zone « Photos de la séance » (envoi 3 par 3, barre de progression). Les aperçus filigranés se préparent ensuite tout seuls.
+3. Cochez **« Offerte »** sous les photos comprises dans la séance.
+4. **Envoyer la galerie au client** : il reçoit le lien par e-mail (jamais le PIN). Transmettez le PIN par SMS (bouton *Copier*).
+5. Quand il valide, vous recevez un e-mail avec le montant. Après paiement : **Paiement reçu → débloquer** (il est prévenu par e-mail).
+
+Autres boutons : *Rouvrir la sélection*, *Prolonger de 30 jours*, *Régénérer le lien / le PIN* (l’ancien cesse aussitôt de fonctionner), *Copier la liste pour Lightroom* (Bibliothèque › filtre Texte › Nom de fichier › Contient).
+
+### Garanties
+
+- **Originaux intacts** : écrits octet pour octet (aucune recompression, métadonnées conservées), empreinte SHA-256 enregistrée ; le téléchargement renvoie le fichier brut, le ZIP est « sans compression ». Le traitement d’images du site (`media`, `next/image`) ne les touche jamais.
+- **Aperçus** (~1600 px) et **miniatures** (~400 px) : filigrane incrusté dans les pixels côté serveur, métadonnées retirées.
+- **Accès** : lien de 32 octets aléatoires (stocké chiffré + empreinte), PIN à 6 chiffres comparé en temps constant, session par cookie `HttpOnly` + `Secure` + `SameSite` limitée à la galerie ; tous les fichiers (même les miniatures) passent par une route qui vérifie lien, PIN, expiration et droit au téléchargement.
+- **Robots et fuites** : `noindex` (balise + en-tête `X-Robots-Tag`), `Referrer-Policy: no-referrer`, `/galerie/` exclu de `robots.txt` et du sitemap, aucune statistique ni script tiers sur ces pages.
+- **Limitation** par IP (pages, PIN, fichiers, téléchargements) + 30 essais de PIN par heure et par galerie.
+- **Expiration** : page « Galerie expirée ». Chaque jour, les galeries dépassées passent « Expirée » et leurs fichiers sont supprimés `GALERIES_PURGE_JOURS` jours plus tard (la fiche reste).
+- Derrière Cloudflare : 1 photo par requête (limite de 100 Mo par requête respectée).
 
 ## Mise en ligne sans Docker (ancienne procédure, Node + PM2)
 
@@ -137,6 +177,12 @@ Tout le contenu tient dans **deux éléments** : le fichier de base (`/var/lib/m
 Copiez ces sauvegardes **hors de la maison** (cloud, NAS chez quelqu’un d’autre…) : une panne de disque ou un incident ne doit pas faire perdre le site.
 
 ## Tests
+
+```bash
+npm run test:int   # tests automatiques (base de test séparée dans data/test, jamais la base de démo)
+```
+
+Galeries clients : intégrité SHA-256 des originaux (envoi → téléchargement → ZIP), accès refusé sans lien / sans PIN / avant paiement / après régénération / après expiration, calcul du montant, actions admin, e-mails (PIN absent), purge.
 
 ```bash
 npm run test:e2e   # nécessite le site lancé (npm run dev)

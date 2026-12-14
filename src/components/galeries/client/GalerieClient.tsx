@@ -59,7 +59,11 @@ export function GalerieClient({ token, nomClient, photos: initiales, prixUnitair
 
   async function valider() {
     setEnvoi(true)
-    const r = await fetch(`${base}/valider`, { method: 'POST' }).catch(() => null)
+    const r = await fetch(`${base}/valider`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ photoIds: photos.filter((p) => p.selectionnee && !p.offerte).map((p) => p.id) }),
+    }).catch(() => null)
     setEnvoi(false)
     confirmation.current?.close()
     if (r?.ok) router.refresh()

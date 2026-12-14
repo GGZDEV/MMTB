@@ -23,6 +23,7 @@ import { Faq } from './globals/Faq'
 import { Home } from './globals/Home'
 import { Settings } from './globals/Settings'
 import { reprendreEnAttente } from './lib/galeries/apercus'
+import { planifierPurge } from './lib/galeries/purge'
 import { migrations } from './migrations'
 
 const filename = fileURLToPath(import.meta.url)
@@ -78,6 +79,8 @@ export default buildConfig({
   onInit: async (payload) => {
     // Galeries clients : reprend les aperçus interrompus (ex. redémarrage pendant un envoi).
     await reprendreEnAttente(payload).catch((e) => payload.logger.warn({ err: e }, 'Reprise des aperçus impossible'))
+    // Galeries clients : passage en « expirée » et suppression des fichiers N jours après (chaque jour).
+    planifierPurge(payload)
   },
   plugins: [
     seoPlugin({

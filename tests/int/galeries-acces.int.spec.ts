@@ -100,12 +100,15 @@ describe('Galeries clients — accès client', () => {
     expect((await routeSelection(req('/selection', { method: 'POST', body: JSON.stringify({ photoId: ids['offerte.jpg'], selectionnee: true }) }), p())).status).toBe(400)
 
     expect((await photo(ids['supplement.jpg'], 'original')).status).toBe(403)
-    const v = await routeValider(req('/valider', { method: 'POST' }), p())
+    await payload.update({ collection: 'photos-clients', id: ids['autre.jpg'], data: { selectionnee: true } })
+    // La liste envoyée à la validation fait foi (« autre » cochée côté écran, pas encore enregistrée, puis décochée).
+    const v = await routeValider(req('/valider', { method: 'POST', body: JSON.stringify({ photoIds: [ids['supplement.jpg'], ids['offerte.jpg']] }) }), p())
     expect(v.status).toBe(200)
     const s = await payload.findByID({ collection: 'seances-clients', id: seance.id })
     expect(s.statut).toBe('validee')
     expect(s.paiement?.statut).toBe('en_attente')
     expect(s.paiement?.montantAttenduCentimes).toBe(1500)
+    expect((await payload.findByID({ collection: 'photos-clients', id: ids['autre.jpg'] })).selectionnee).toBe(false)
 
     // Verrouillée : plus de modification possible côté client.
     expect((await routeSelection(req('/selection', { method: 'POST', body: JSON.stringify({ photoId: ids['autre.jpg'], selectionnee: true }) }), p())).status).toBe(409)

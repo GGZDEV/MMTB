@@ -26,6 +26,8 @@ const STATUTS: Record<string, string> = {
 }
 
 const ligne: React.CSSProperties = { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', margin: '6px 0' }
+// Les boutons Payload ont de grandes marges par défaut : on les resserre dans ce panneau.
+const bouton: React.CSSProperties = { margin: 0 }
 const code: React.CSSProperties = { padding: '6px 10px', background: 'var(--theme-elevation-100)', borderRadius: 4, wordBreak: 'break-all', fontFamily: 'monospace' }
 
 /** Panneau de pilotage d'une galerie client : lien, PIN, sélection, paiement et actions. */
@@ -87,7 +89,7 @@ export function PanneauSeance() {
         <strong>Lien client :</strong>
         {infos.lien && <span style={code}>{infos.lien}</span>}
         {infos.lien && (
-          <button type="button" className="btn btn--style-secondary btn--size-small" onClick={() => copier(infos.lien!, 'Lien')}>
+          <button type="button" style={bouton} className="btn btn--style-secondary btn--size-small" onClick={() => copier(infos.lien!, 'Lien')}>
             Copier
           </button>
         )}
@@ -96,7 +98,7 @@ export function PanneauSeance() {
         <div style={ligne}>
           <strong>Code PIN :</strong>
           <span style={{ ...code, letterSpacing: 4 }}>{infos.pin}</span>
-          <button type="button" className="btn btn--style-secondary btn--size-small" onClick={() => copier(infos.pin!, 'PIN')}>
+          <button type="button" style={bouton} className="btn btn--style-secondary btn--size-small" onClick={() => copier(infos.pin!, 'PIN')}>
             Copier
           </button>
           <small>À transmettre par SMS ou de vive voix, jamais dans le même e-mail que le lien.</small>
@@ -114,7 +116,7 @@ export function PanneauSeance() {
       </div>
       {infos.choisies.length > 0 && (
         <div style={ligne}>
-          <button type="button" className="btn btn--style-secondary btn--size-small" onClick={() => copier(infos.lightroom, 'Liste pour Lightroom')}>
+          <button type="button" style={bouton} className="btn btn--style-secondary btn--size-small" onClick={() => copier(infos.lightroom, 'Liste pour Lightroom')}>
             Copier la liste pour Lightroom ({infos.choisies.length})
           </button>
           <small>Dans Lightroom : Bibliothèque › filtre Texte › Nom de fichier › Contient, puis collez.</small>
@@ -123,32 +125,32 @@ export function PanneauSeance() {
 
       <div style={{ ...ligne, marginTop: 12 }}>
         {infos.statut === 'brouillon' ? (
-          <button type="button" className="btn btn--style-primary btn--size-small" disabled={occupe} onClick={() => action('envoyer', 'Activer la galerie et envoyer le lien au client par e-mail ?')}>
+          <button type="button" style={bouton} className="btn btn--style-primary btn--size-small" disabled={occupe} onClick={() => action('envoyer', 'Activer la galerie et envoyer le lien au client par e-mail ?')}>
             Envoyer la galerie au client
           </button>
         ) : (
-          <button type="button" className="btn btn--style-secondary btn--size-small" disabled={occupe} onClick={() => action('envoyer', 'Renvoyer l’e-mail avec le lien au client ?')}>
+          <button type="button" style={bouton} className="btn btn--style-secondary btn--size-small" disabled={occupe} onClick={() => action('envoyer', 'Renvoyer l’e-mail avec le lien au client ?')}>
             Renvoyer l’e-mail
           </button>
         )}
         {infos.statut === 'validee' && (
-          <button type="button" className="btn btn--style-primary btn--size-small" disabled={occupe} onClick={() => action('debloquer', `Confirmer la réception de ${formatEuros(infos.paiement?.montantAttenduCentimes ?? 0)} et débloquer toutes les photos ?`)}>
+          <button type="button" style={bouton} className="btn btn--style-primary btn--size-small" disabled={occupe} onClick={() => action('debloquer', `Confirmer la réception de ${formatEuros(infos.paiement?.montantAttenduCentimes ?? 0)} et débloquer toutes les photos ?`)}>
             Paiement reçu → débloquer
           </button>
         )}
         {(infos.statut === 'validee' || infos.statut === 'payee') && (
-          <button type="button" className="btn btn--style-secondary btn--size-small" disabled={occupe} onClick={() => action('rouvrir', 'Rouvrir la sélection ? Le client pourra modifier ses choix (le paiement éventuel est remis à zéro).')}>
+          <button type="button" style={bouton} className="btn btn--style-secondary btn--size-small" disabled={occupe} onClick={() => action('rouvrir', 'Rouvrir la sélection ? Le client pourra modifier ses choix (le paiement éventuel est remis à zéro).')}>
             Rouvrir la sélection
           </button>
         )}
-        <button type="button" className="btn btn--style-secondary btn--size-small" disabled={occupe} onClick={() => action('prolonger', undefined, { jours: 30 })}>
+        <button type="button" style={bouton} className="btn btn--style-secondary btn--size-small" disabled={occupe} onClick={() => action('prolonger', undefined, { jours: 30 })}>
           Prolonger de 30 jours
         </button>
-        <button type="button" className="btn btn--style-secondary btn--size-small" disabled={occupe} onClick={() => action('regenerer-lien', 'Créer un nouveau lien ? L’ancien cessera immédiatement de fonctionner.')}>
+        <button type="button" style={bouton} className="btn btn--style-secondary btn--size-small" disabled={occupe} onClick={() => action('regenerer-lien', 'Créer un nouveau lien ? L’ancien cessera immédiatement de fonctionner.')}>
           Régénérer le lien
         </button>
         {infos.pin && (
-          <button type="button" className="btn btn--style-secondary btn--size-small" disabled={occupe} onClick={() => action('regenerer-pin', 'Créer un nouveau PIN ? L’ancien cessera immédiatement de fonctionner.')}>
+          <button type="button" style={bouton} className="btn btn--style-secondary btn--size-small" disabled={occupe} onClick={() => action('regenerer-pin', 'Créer un nouveau PIN ? L’ancien cessera immédiatement de fonctionner.')}>
             Régénérer le PIN
           </button>
         )}
