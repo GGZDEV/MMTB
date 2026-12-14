@@ -18,7 +18,8 @@ const nextConfig: NextConfig = {
     '*.local',
   ],
   images: {
-    formats: ['image/avif', 'image/webp'],
+    // WebP seulement : l'AVIF est bien plus long à fabriquer et gourmand en mémoire pour un gain faible.
+    formats: ['image/webp'],
     localPatterns: [
       {
         pathname: '/api/media/file/**',

@@ -2,7 +2,7 @@ import Image from 'next/image'
 
 import type { Media } from '@/payload-types'
 import { type Cadrage, styleImage } from '@/lib/cadrage'
-import { localSrc } from '@/lib/site'
+import { mediaSrc } from '@/lib/site'
 
 type Props = {
   media?: Media | number | null
@@ -44,7 +44,7 @@ export function Photo({
     >
       {img ? (
         <Image
-          src={localSrc(img.url)!}
+          src={mediaSrc(img, 'large')!}
           alt={img.alt}
           fill
           sizes={sizes}
