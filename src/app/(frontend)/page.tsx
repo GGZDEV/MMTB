@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 import Link from 'next/link'
 
-import { LIEUX, SOURCES } from '@/collections/Requests'
 import { CalButton, CalInline } from '@/components/CalButton'
 import { ContactForm } from '@/components/ContactForm'
 import { Gallery } from '@/components/Gallery'
@@ -77,7 +76,6 @@ export default async function HomePage({ searchParams }: PageProps) {
   const categories = featured.length
     ? galleryCategories(galleryItems, allPrestations)
     : [...allPrestations.map((p) => p.title), 'Saisonnier']
-  const sessionTypes = [...allPrestations.map((p) => p.title), 'Séance à thème (saisonnière)', 'Shooting sur devis']
   const firstName = settings.firstName || '[PRÉNOM]'
   const accent = settings.accent || '#E8B48A'
   const calOrigin = (settings.calOrigin || 'https://app.cal.com').replace(/\/+$/, '')
@@ -297,9 +295,6 @@ export default async function HomePage({ searchParams }: PageProps) {
             <CalInline origin={calOrigin} link={calLink} accent={accent} />
           ) : (
             <ContactForm
-              sessionTypes={sessionTypes}
-              places={LIEUX}
-              sources={SOURCES}
               successMessage={home.successMessage || 'Merci ! Votre demande est bien partie.'}
               privacyHref="/confidentialite"
             />

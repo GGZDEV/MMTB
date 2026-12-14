@@ -36,6 +36,7 @@ export async function sendContact(_prev: ContactState, fd: FormData): Promise<Co
   if (!values.lastName) errors.lastName = 'Indiquez votre nom.'
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) errors.email = 'Cette adresse e-mail ne semble pas valide.'
   if (values.phone.replace(/\D/g, '').length < 9) errors.phone = 'Indiquez un numéro de téléphone.'
+  if (!values.message) errors.message = 'Dites-moi qui vient à la séance.'
   if (fd.get('consent') !== 'on') errors.consent = 'Merci de cocher cette case pour que je puisse vous répondre.'
   if (Object.keys(errors).length) {
     return { status: 'error', message: 'Quelques champs sont à compléter.', errors, values }
@@ -64,7 +65,7 @@ export async function sendContact(_prev: ContactState, fd: FormData): Promise<Co
         Nom: `${values.firstName} ${values.lastName}`,
         'E-mail': values.email,
         Téléphone: values.phone,
-        Séance: values.sessionType,
+        'Photos offertes': values.sessionType,
         'Date / terme': values.wishedDate,
         Lieu: place ?? '',
         'Nous a connus via': source ?? '',

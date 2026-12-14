@@ -73,8 +73,10 @@ Le back-office est pensé pour une personne qui ne connaît pas les sites web :
 - **Réservation / contact (Cal)** : dans *Mes coordonnées › Réservation (Cal)* (mode avancé), renseignez l’adresse de votre Cal et le lien de l’événement (ou `forms/…` pour un formulaire de routage Cal). Deux affichages au choix :
   - **Formulaire Cal intégré** (par défaut) : le formulaire de réservation de Cal s’affiche directement dans le bloc contact de l’accueil, aux couleurs du site. C’est Cal qui gère les e-mails / SMS de confirmation.
   - **Formulaire du site + bouton Cal** : le formulaire du site reste affiché, et un bouton ouvre Cal par-dessus la page.
+  - Instance du studio (MMTB-6) : `https://cal.ggz.ovh`, lien `mmtb/seance-photos-noel` (« Mini-séance de Noël »), pré-remplis par une migration s’ils étaient vides. Aucune clé API : le widget Cal affiche lui-même les créneaux libres / déjà pris.
+  - Apparence : thème sombre, vue « mois », couleurs du site envoyées à Cal (`--cal-brand` = couleur d’accent, `--cal-brand-emphasis` pour le survol, fonds bruns des cartes, aucun fond clair). Pour changer d’événement, il suffit de modifier « Lien de l’événement ».
   - Si le lien de l’événement est vide, c’est le formulaire du site qui s’affiche.
-- **Formulaire du site** (quand Cal n’est pas intégré) : chaque demande est enregistrée dans *Réservations › Demandes de contact* et envoyée par e-mail (si le SMTP est configuré). Elle peut aussi être transmise en JSON à une autre adresse (`CONTACT_WEBHOOK_URL`).
+- **Formulaire du site** (quand Cal n’est pas intégré) : mêmes questions que l’événement Cal (prénom, nom, e-mail, téléphone, nombre de photos offertes, « Qui vient à la séance ? »).  chaque demande est enregistrée dans *Réservations › Demandes de contact* et envoyée par e-mail (si le SMTP est configuré). Elle peut aussi être transmise en JSON à une autre adresse (`CONTACT_WEBHOOK_URL`).
 - **Couleur d’accent** : *Mes coordonnées › Apparence* (4 teintes de la maquette).
 - **Logo** : *Mes coordonnées › Apparence › Logo* (PNG carré, fond transparent, en clair). Sans logo choisi, c’est `public/logo.png` qui s’affiche. Les icônes d’onglet / téléphone sont `src/app/icon.png` et `src/app/apple-icon.png`.
 - **Statistiques** : *Mes coordonnées › Statistiques* (mode avancé) (Umami ou Plausible, sans cookies → pas de bandeau).

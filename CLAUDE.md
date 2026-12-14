@@ -58,7 +58,7 @@ Ce fichier résume tout ce qui a été décidé lors de la création du site, po
 ## Ce qui reste à faire
 
 1. **Mise en ligne** sur le serveur maison (Nginx Proxy Manager + Cloudflare) + achat du domaine — procédure dans `README.md`. Mettre en place les **sauvegardes hors de la maison**.
-2. **Cal** : renseigner l'adresse de l'instance et le lien du formulaire de réservation dans le back-office, puis vérifier l'affichage intégré (hauteur, couleurs). Vérifier que l'instance Cal autorise l'intégration dans le domaine du site.
+2. **Cal** : branché (MMTB-6, 14/12/2026) sur `https://cal.ggz.ovh`, événement `mmtb/seance-photos-noel`, thème sombre aux couleurs du site, vérifié desktop + mobile. L'instance n'envoie pas de `X-Frame-Options` : l'intégration fonctionne. Reste : tester une vraie réservation de bout en bout.
 3. **Instagram** : créer un jeton (compte pro/créateur) ; il expire tous les 60 jours → prévoir un renouvellement automatique.
 4. **Filigrane** sur les photos du site public (non fait ; fait pour les galeries clients).
 5. **Avis Google** (actuellement avis saisis à la main).

@@ -91,7 +91,7 @@ export const Settings: GlobalConfig = {
               name: 'calOrigin',
               label: 'Adresse de votre Cal',
               type: 'text',
-              admin: { description: 'Ex. : https://cal.mondomaine.fr (sans / à la fin). Laissez vide pour Cal.com.' },
+              admin: { description: 'Ex. : https://cal.ggz.ovh (sans / à la fin). Laissez vide pour Cal.com.' },
             },
             {
               name: 'calLink',
@@ -99,7 +99,7 @@ export const Settings: GlobalConfig = {
               type: 'text',
               admin: {
                 description:
-                  'La fin de l’adresse de réservation, ex. : prenom/seance-decouverte (ou forms/… pour un formulaire de routage). Vide = Cal masqué.',
+                  'La fin de l’adresse de réservation, ex. : mmtb/seance-photos-noel (ou forms/… pour un formulaire de routage). Vide = Cal masqué.',
               },
             },
             {
