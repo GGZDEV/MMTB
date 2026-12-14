@@ -12,13 +12,23 @@ services:
     environment:
       DATABASE_URL: file:/app/data/payload.db
       NEXT_PUBLIC_SERVER_URL: https://mmtb.ggz.ovh
+      # Galeries clients : originaux HD + aperçus, hors du dossier public (volume « galeries »).
+      GALERIES_DIR: /app/galeries
+      # E-mails des galeries clients : valeurs lues dans les variables du serveur (vides = e-mails dans les journaux).
+      SMTP_HOST: ${MMTB_SMTP_HOST:-}
+      SMTP_PORT: ${MMTB_SMTP_PORT:-465}
+      SMTP_USER: ${MMTB_SMTP_USER:-}
+      SMTP_PASS: ${MMTB_SMTP_PASS:-}
+      SMTP_FROM: ${MMTB_SMTP_FROM:-site@montremoitabouille.com}
+      PHOTOGRAPHE_EMAIL: ${MMTB_PHOTOGRAPHE_EMAIL:-}
       # PAYLOAD_SECRET : généré au premier démarrage dans le volume « donnees » (voir README).
       # Facultatif (SMTP_*, INSTAGRAM_ACCESS_TOKEN…) : à ajouter ici en référence à des variables
       # du serveur, ex. « SMTP_PASS: ${MMTB_SMTP_PASS:-} », jamais en clair dans le dépôt.
     volumes:
       - donnees:/app/data
       - photos:/app/media
-    mem_limit: 768m
+      - galeries:/app/galeries
+    mem_limit: 1g
     logging:
       driver: json-file
       options: { max-size: 10m, max-file: "3" }
@@ -26,3 +36,4 @@ services:
 volumes:
   donnees:
   photos:
+  galeries:

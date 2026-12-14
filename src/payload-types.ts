@@ -74,6 +74,8 @@ export interface Config {
     pages: Page;
     media: Media;
     requests: Request;
+    'seances-clients': SeancesClient;
+    'photos-clients': PhotosClient;
     users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -89,6 +91,8 @@ export interface Config {
     pages: PagesSelect<false> | PagesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     requests: RequestsSelect<false> | RequestsSelect<true>;
+    'seances-clients': SeancesClientsSelect<false> | SeancesClientsSelect<true>;
+    'photos-clients': PhotosClientsSelect<false> | PhotosClientsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -443,6 +447,81 @@ export interface Request {
   createdAt: string;
 }
 /**
+ * Une galerie privée par séance. Le client reçoit un lien unique (et un code PIN que vous lui donnez vous-même), choisit ses photos en supplément, puis vous débloquez après paiement.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seances-clients".
+ */
+export interface SeancesClient {
+  id: number;
+  /**
+   * Change automatiquement selon les actions.
+   */
+  statut: 'brouillon' | 'envoyee' | 'validee' | 'payee' | 'expiree';
+  nomClient: string;
+  email: string;
+  /**
+   * Nombre de photos comprises dans la séance. Vous cochez vous-même lesquelles.
+   */
+  photosOffertes: number;
+  prixUnitaire: number;
+  expireLe: string;
+  /**
+   * Conseillé. Le PIN n’est jamais envoyé par e-mail : transmettez-le par SMS ou de vive voix.
+   */
+  pinActif?: boolean | null;
+  notes?: string | null;
+  /**
+   * Rempli automatiquement. Prévu pour brancher un paiement en ligne plus tard.
+   */
+  paiement?: {
+    statut?: ('aucun' | 'en_attente' | 'recu') | null;
+    mode?: 'manuel' | null;
+    reference?: string | null;
+    nbSupplements?: number | null;
+    montantAttenduCentimes?: number | null;
+    montantRecuCentimes?: number | null;
+    recuLe?: string | null;
+  };
+  envoyeeLe?: string | null;
+  selectionValideeLe?: string | null;
+  debloqueeLe?: string | null;
+  fichiersPurgesLe?: string | null;
+  tokenEmpreinte?: string | null;
+  tokenChiffre?: string | null;
+  pinChiffre?: string | null;
+  pinVersion?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "photos-clients".
+ */
+export interface PhotosClient {
+  id: number;
+  seance: number | SeancesClient;
+  nomOriginal: string;
+  ordre?: number | null;
+  /**
+   * Comprise dans la séance : téléchargeable tout de suite par le client.
+   */
+  offerte?: boolean | null;
+  selectionnee?: boolean | null;
+  selectionneeLe?: string | null;
+  sha256?: string | null;
+  taille?: number | null;
+  largeur?: number | null;
+  hauteur?: number | null;
+  traitement?: ('en_attente' | 'pret' | 'erreur') | null;
+  erreurTraitement?: string | null;
+  cheminOriginal?: string | null;
+  cheminApercu?: string | null;
+  cheminMiniature?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
@@ -520,6 +599,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'requests';
         value: number | Request;
+      } | null)
+    | ({
+        relationTo: 'seances-clients';
+        value: number | SeancesClient;
+      } | null)
+    | ({
+        relationTo: 'photos-clients';
+        value: number | PhotosClient;
       } | null)
     | ({
         relationTo: 'users';
@@ -763,6 +850,64 @@ export interface RequestsSelect<T extends boolean = true> {
   message?: T;
   consent?: T;
   notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seances-clients_select".
+ */
+export interface SeancesClientsSelect<T extends boolean = true> {
+  statut?: T;
+  nomClient?: T;
+  email?: T;
+  photosOffertes?: T;
+  prixUnitaire?: T;
+  expireLe?: T;
+  pinActif?: T;
+  notes?: T;
+  paiement?:
+    | T
+    | {
+        statut?: T;
+        mode?: T;
+        reference?: T;
+        nbSupplements?: T;
+        montantAttenduCentimes?: T;
+        montantRecuCentimes?: T;
+        recuLe?: T;
+      };
+  envoyeeLe?: T;
+  selectionValideeLe?: T;
+  debloqueeLe?: T;
+  fichiersPurgesLe?: T;
+  tokenEmpreinte?: T;
+  tokenChiffre?: T;
+  pinChiffre?: T;
+  pinVersion?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "photos-clients_select".
+ */
+export interface PhotosClientsSelect<T extends boolean = true> {
+  seance?: T;
+  nomOriginal?: T;
+  ordre?: T;
+  offerte?: T;
+  selectionnee?: T;
+  selectionneeLe?: T;
+  sha256?: T;
+  taille?: T;
+  largeur?: T;
+  hauteur?: T;
+  traitement?: T;
+  erreurTraitement?: T;
+  cheminOriginal?: T;
+  cheminApercu?: T;
+  cheminMiniature?: T;
   updatedAt?: T;
   createdAt?: T;
 }
