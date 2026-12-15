@@ -82,6 +82,44 @@ export const Settings: GlobalConfig = {
           ],
         },
         {
+          label: 'Filigrane',
+          description:
+            'Protection des photos non payées dans les galeries clients. Les photos offertes ou payées s’affichent sans filigrane. Les changements s’appliquent aux photos déposées ensuite.',
+          fields: [
+            {
+              name: 'filigraneTexte',
+              label: 'Texte du filigrane',
+              type: 'text',
+              admin: { placeholder: 'Montre moi ta bouille !', description: 'Vide = nom du studio.' },
+            },
+            {
+              name: 'filigraneForce',
+              label: 'Force du filigrane',
+              type: 'select',
+              defaultValue: 'normal',
+              options: [
+                { label: 'Léger (plus joli, plus facile à effacer)', value: 'leger' },
+                { label: 'Normal (conseillé)', value: 'normal' },
+                { label: 'Fort (très difficile à effacer)', value: 'fort' },
+              ],
+            },
+            {
+              name: 'filigraneNomClient',
+              label: 'Ajouter le nom du client sur les aperçus (ex. « Aperçu – Famille Martin »)',
+              type: 'checkbox',
+              defaultValue: true,
+              admin: { description: 'Dissuade de partager une photo non payée, et permet de savoir d’où vient une fuite.' },
+            },
+            {
+              name: 'filigraneLogo',
+              label: 'Mettre aussi le logo au centre de la photo',
+              type: 'checkbox',
+              defaultValue: true,
+              admin: { description: 'Utilise le logo de l’onglet « Apparence » (ou celui fourni avec le site).' },
+            },
+          ],
+        },
+        {
           label: 'Réservation (Cal)',
           admin: { condition: siAvance },
           description:

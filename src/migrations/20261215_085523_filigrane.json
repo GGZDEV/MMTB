@@ -703,13 +703,6 @@
           "notNull": false,
           "autoincrement": false
         },
-        "cal_event": {
-          "name": "cal_event",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "meta_title": {
           "name": "meta_title",
           "type": "text",
@@ -1001,13 +994,6 @@
         },
         "slug": {
           "name": "slug",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "cal_event": {
-          "name": "cal_event",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
@@ -3300,6 +3286,37 @@
           "notNull": false,
           "autoincrement": false
         },
+        "filigrane_texte": {
+          "name": "filigrane_texte",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "filigrane_force": {
+          "name": "filigrane_force",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": "'normal'"
+        },
+        "filigrane_nom_client": {
+          "name": "filigrane_nom_client",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": true
+        },
+        "filigrane_logo": {
+          "name": "filigrane_logo",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": true
+        },
         "cal_origin": {
           "name": "cal_origin",
           "type": "text",
@@ -3448,6 +3465,6 @@
   "internal": {
     "indexes": {}
   },
-  "id": "452ed870-ddf2-4c65-8b91-e5a41759062c",
+  "id": "97bee111-f1e6-449c-b98a-6e918fca36eb",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

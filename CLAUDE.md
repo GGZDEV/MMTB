@@ -61,7 +61,7 @@ Ce fichier résume tout ce qui a été décidé lors de la création du site, po
 2. **Cal** : branché (MMTB-6, 14/12/2026) sur `https://cal.ggz.ovh`, événement `mmtb/seance-photos-noel`, thème sombre aux couleurs du site, vérifié desktop + mobile. L'instance n'envoie pas de `X-Frame-Options` : l'intégration fonctionne. Reste : tester une vraie réservation de bout en bout.
    **Choix de la séance avant l'agenda (MMTB-9, 15/12/2026)** : champ « Réservation en ligne (Cal) » (mode avancé, colonne de droite) sur chaque prestation / séance à thème ; rempli = la séance est proposée en « 1. Quelle séance ? » puis son agenda s'affiche. Aucun rempli = ancien fonctionnement (« Lien de l'événement » des réglages). Création automatique des événements dans Cal : **non faite**, l'instance n'expose pas d'API (`/api/v1` 404, `/api/v2` 500).
 3. **Instagram** : créer un jeton (compte pro/créateur) ; il expire tous les 60 jours → prévoir un renouvellement automatique.
-4. **Filigrane** sur les photos du site public (non fait ; fait pour les galeries clients).
+4. **Filigrane** sur les photos du site public (non fait ; fait pour les galeries clients, renforcé MMTB-10 : aperçus 1100 px, filigrane irrégulier + nom du client + logo, réglable dans *Mes coordonnées › Filigrane* ; photos offertes/payées affichées sans filigrane).
 5. **Avis Google** (actuellement avis saisis à la main).
 6. **Galeries clients** : faites. À régler en production : SMTP (`SMTP_*`) et `PHOTOGRAPHE_EMAIL` dans `compose.yaml` ; sauvegarder le volume `galeries`.
 7. Remplacer tous les `[ENTRE CROCHETS]`, les photos factices et rédiger mentions légales / CGV.

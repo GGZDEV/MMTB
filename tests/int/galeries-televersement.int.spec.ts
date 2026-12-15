@@ -57,7 +57,7 @@ describe('Galeries clients — envoi des photos et aperçus', () => {
     const pret = await payload.findByID({ collection: 'photos-clients', id })
     expect(pret.largeur).toBe(3000)
     const apercu = await sharp(cheminAbsolu(pret.cheminApercu)!).metadata()
-    expect(Math.max(apercu.width!, apercu.height!)).toBe(1600)
+    expect(Math.max(apercu.width!, apercu.height!)).toBe(1100)
     expect(apercu.exif).toBeUndefined()
     const mini = await sharp(cheminAbsolu(pret.cheminMiniature)!).metadata()
     expect(Math.max(mini.width!, mini.height!)).toBe(400)
