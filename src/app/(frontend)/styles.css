@@ -1560,8 +1560,47 @@ a.theme-card:hover {
   gap: 32px;
 }
 
+/* Coordonnées à droite du texte : le bloc est moins haut et l'agenda tient dans l'écran. */
+.contact-card--cal {
+  padding: clamp(32px, 4vw, 48px);
+}
+
 .contact-card--cal .contact-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 56px;
+  row-gap: 16px;
+  align-items: end;
+}
+
+.contact-card--cal .contact-intro > * {
+  grid-column: 1;
+}
+
+.contact-card--cal .contact-intro > p {
   max-width: 640px;
+}
+
+.contact-card--cal .contact-details {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: end;
+  align-items: flex-end;
+  text-align: right;
+  padding-top: 0;
+}
+
+@media (max-width: 900px) {
+  .contact-card--cal .contact-intro {
+    grid-template-columns: 1fr;
+  }
+
+  .contact-card--cal .contact-details {
+    grid-column: 1;
+    grid-row: auto;
+    align-items: flex-start;
+    text-align: left;
+  }
 }
 
 /* Sur téléphone, l'agenda récupère un peu de largeur (padding de la carte réduit). */
@@ -1572,6 +1611,11 @@ a.theme-card:hover {
 
   .contact-card--cal .contact-intro {
     padding: 0 12px;
+  }
+
+  .contact-card--cal .contact-details {
+    align-items: center;
+    text-align: center;
   }
 }
 

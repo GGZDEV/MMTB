@@ -276,7 +276,7 @@ export default async function HomePage({ searchParams }: PageProps) {
 
       {/* Contact */}
       <section id="contact" className="section" style={{ paddingLeft: 'var(--pad-x)', paddingRight: 'var(--pad-x)' }} aria-labelledby="contact-titre">
-        <div className={`contact-card${calLink && calDisplay === 'inline' ? ' contact-card--cal' : ''}`} data-reveal>
+        <div className={`contact-card${calLink && calDisplay === 'inline' ? ' contact-card--cal' : ''}`} data-reveal data-ancre-cible>
           <div className="contact-intro">
             <Title id="contact-titre" title="Réservons" em="votre séance" />
             {home.contactText && <p>{home.contactText}</p>}
