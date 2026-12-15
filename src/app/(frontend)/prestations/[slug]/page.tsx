@@ -91,7 +91,7 @@ export default async function PrestationPage({ params }: Props) {
             )}
             <RichText data={p.body} />
             <div className="btn-row">
-              <Link href="/#contact" className="btn btn--primary">
+              <Link href={p.calEvent ? `/?seance=${p.slug}#contact` : '/#contact'} className="btn btn--primary">
                 Réserver cette séance
               </Link>
               <Link href="/prestations" className="btn btn--ghost">

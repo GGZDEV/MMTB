@@ -1557,12 +1557,120 @@ a.theme-card:hover {
 /* Avec Cal intégré : l'agenda prend toute la largeur, sous le texte d'introduction */
 .contact-card--cal {
   grid-template-columns: 1fr;
-  gap: 32px;
 }
 
-/* Coordonnées à droite du texte : le bloc est moins haut et l'agenda tient dans l'écran. */
+/* Coordonnées à droite du texte, titre et marges réduits : l'agenda tient dans l'écran. */
 .contact-card--cal {
-  padding: clamp(32px, 4vw, 48px);
+  padding: clamp(24px, 3vw, 36px) clamp(24px, 4vw, 48px) clamp(16px, 2vw, 24px);
+  gap: 20px;
+}
+
+.contact-card--cal .h2 {
+  font-size: clamp(2.1rem, 3.2vw, 2.9rem);
+}
+
+.contact-card--cal .contact-intro > p {
+  font-size: 16px;
+}
+
+/* Choix de la séance, puis agenda */
+.cal-choix {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.cal-choix__liste {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.cal-choix__titre {
+  margin: 0 0 12px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-strong);
+}
+
+p.cal-choix__titre {
+  margin: 0;
+}
+
+.cal-choix__titre em {
+  font-style: normal;
+  color: var(--accent);
+}
+
+.cal-choix__num {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 13px;
+  font-weight: 700;
+  flex: none;
+}
+
+.cal-choix__option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 12px 18px;
+  border-radius: 16px;
+  border: 1px solid var(--line-surface);
+  background: var(--bg-alt);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.cal-choix__option span {
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.cal-choix__option:hover {
+  border-color: var(--accent);
+}
+
+.cal-choix__option:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.cal-choix__option[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, var(--bg-alt));
+}
+
+.cal-choix__option[aria-pressed='true'] strong {
+  color: var(--accent);
+}
+
+.cal-choix__attente {
+  margin: 0;
+  padding: 28px;
+  border: 1px dashed var(--line-surface);
+  border-radius: 16px;
+  color: var(--ink-muted);
+  font-size: 15px;
+  text-align: center;
 }
 
 .contact-card--cal .contact-intro {

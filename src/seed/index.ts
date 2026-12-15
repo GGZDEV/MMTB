@@ -187,6 +187,9 @@ async function seed() {
     },
   })
 
+  // Démo du choix de séance avant l'agenda Cal (« Réservons votre séance »)
+  await payload.update({ collection: 'themes', id: noel.id, data: { calEvent: 'mmtb/seance-photos-noel' } })
+
   log('photos factices de la galerie')
   const plan: { label: string; tone: string; prestation?: number; theme?: number; tall?: boolean; featured?: boolean }[] = [
     { label: 'GROSSESSE', tone: '#3A2A21', prestation: prestations[0].id, tall: true, featured: true },

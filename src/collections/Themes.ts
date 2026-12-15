@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
+import { calEventField } from '@/fields/calEvent'
 import { slugField } from '@/fields/slug'
 
 export const Themes: CollectionConfig = {
@@ -103,5 +104,6 @@ export const Themes: CollectionConfig = {
       ],
     },
     slugField(),
+    calEventField(),
   ],
 }

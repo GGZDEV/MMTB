@@ -373,6 +373,10 @@ export interface Prestation {
    * Rempli automatiquement depuis le titre. À ne changer qu’en connaissance de cause (les anciens liens ne marcheront plus).
    */
   slug?: string | null;
+  /**
+   * Lien de l’événement Cal de cette séance, ex. : mmtb/seance-naissance (l’adresse complète copiée depuis Cal fonctionne aussi). Rempli = la séance est proposée dans « Réservons votre séance ». Vide = elle n’y apparaît pas.
+   */
+  calEvent?: string | null;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -445,6 +449,10 @@ export interface Theme {
    * Rempli automatiquement depuis le titre. À ne changer qu’en connaissance de cause (les anciens liens ne marcheront plus).
    */
   slug?: string | null;
+  /**
+   * Lien de l’événement Cal de cette séance, ex. : mmtb/seance-naissance (l’adresse complète copiée depuis Cal fonctionne aussi). Rempli = la séance est proposée dans « Réservons votre séance ». Vide = elle n’y apparaît pas.
+   */
+  calEvent?: string | null;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -776,6 +784,7 @@ export interface PrestationsSelect<T extends boolean = true> {
       };
   body?: T;
   slug?: T;
+  calEvent?: T;
   meta?:
     | T
     | {
@@ -812,6 +821,7 @@ export interface ThemesSelect<T extends boolean = true> {
   priceLabel?: T;
   body?: T;
   slug?: T;
+  calEvent?: T;
   meta?:
     | T
     | {

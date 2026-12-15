@@ -8,6 +8,7 @@ import * as migration_20261214_222527_photos_edition from './20261214_222527_pho
 import * as migration_20261214_230000_cal_mmtb from './20261214_230000_cal_mmtb';
 import * as migration_20261215_085523_filigrane from './20261215_085523_filigrane';
 import * as migration_20261215_130000_cal_mmtb_instance from './20261215_130000_cal_mmtb_instance';
+import * as migration_20261215_130031_cal_choix_seance from './20261215_130031_cal_choix_seance';
 
 export const migrations = [
   {
@@ -53,11 +54,16 @@ export const migrations = [
   {
     up: migration_20261215_085523_filigrane.up,
     down: migration_20261215_085523_filigrane.down,
-    name: '20261215_085523_filigrane'
+    name: '20261215_085523_filigrane',
   },
   {
     up: migration_20261215_130000_cal_mmtb_instance.up,
     down: migration_20261215_130000_cal_mmtb_instance.down,
     name: '20261215_130000_cal_mmtb_instance',
+  },
+  {
+    up: migration_20261215_130031_cal_choix_seance.up,
+    down: migration_20261215_130031_cal_choix_seance.down,
+    name: '20261215_130031_cal_choix_seance',
   },
 ];
