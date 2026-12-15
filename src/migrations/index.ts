@@ -6,6 +6,7 @@ import * as migration_20261214_132449_mode_avance from './20261214_132449_mode_a
 import * as migration_20261214_151455_tarif_degressif from './20261214_151455_tarif_degressif';
 import * as migration_20261214_222527_photos_edition from './20261214_222527_photos_edition';
 import * as migration_20261214_230000_cal_mmtb from './20261214_230000_cal_mmtb';
+import * as migration_20261215_091438_cal_choix_seance from './20261215_091438_cal_choix_seance';
 
 export const migrations = [
   {
@@ -41,11 +42,16 @@ export const migrations = [
   {
     up: migration_20261214_222527_photos_edition.up,
     down: migration_20261214_222527_photos_edition.down,
-    name: '20261214_222527_photos_edition'
+    name: '20261214_222527_photos_edition',
   },
   {
     up: migration_20261214_230000_cal_mmtb.up,
     down: migration_20261214_230000_cal_mmtb.down,
     name: '20261214_230000_cal_mmtb',
+  },
+  {
+    up: migration_20261215_091438_cal_choix_seance.up,
+    down: migration_20261215_091438_cal_choix_seance.down,
+    name: '20261215_091438_cal_choix_seance'
   },
 ];

@@ -80,7 +80,7 @@ export default async function ThemePage({ params }: Props) {
             )}
             <RichText data={t.body} />
             <div className="btn-row">
-              <Link href="/#contact" className="btn btn--primary">
+              <Link href={t.calEvent ? `/?seance=${t.slug}#contact` : '/#contact'} className="btn btn--primary">
                 Réserver un créneau
               </Link>
               <Link href="/seances-a-theme" className="btn btn--ghost">

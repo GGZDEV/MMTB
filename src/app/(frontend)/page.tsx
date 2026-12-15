@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 import Link from 'next/link'
 
-import { CalButton, CalInline } from '@/components/CalButton'
+import { CalButton, CalChoix, CalInline } from '@/components/CalButton'
 import { ContactForm } from '@/components/ContactForm'
 import { Gallery } from '@/components/Gallery'
 import { Instagram } from '@/components/Instagram'
@@ -13,6 +13,7 @@ import { Title } from '@/components/Title'
 import { cadrageDe } from '@/lib/cadrage'
 import { getActiveTheme, getClient, getHome, getPhotos, getPrestations, getSettings, getTestimonials, getThemes } from '@/lib/data'
 import { DEMO_GALLERY, galleryCategories, toGalleryItems } from '@/lib/gallery'
+import { choixSeances } from '@/lib/reservation'
 import { buildMetadata } from '@/lib/seo'
 import { themeTone } from '@/lib/site'
 
@@ -81,6 +82,10 @@ export default async function HomePage({ searchParams }: PageProps) {
   const calOrigin = (settings.calOrigin || 'https://app.cal.com').replace(/\/+$/, '')
   const calLink = settings.calLink?.trim().replace(/^\/+/, '')
   const calDisplay = settings.calDisplay || 'inline'
+  // Séances à choisir avant l'agenda (prestations / séances à thème avec un événement Cal).
+  const seances = choixSeances(allPrestations, themes)
+  const seanceDemandee = (await searchParams).seance
+  const calIntegre = calDisplay === 'inline' && (seances.length > 0 || Boolean(calLink))
   const tone = active ? themeTone(active.title) : null
 
   const aboutText =
@@ -276,7 +281,7 @@ export default async function HomePage({ searchParams }: PageProps) {
 
       {/* Contact */}
       <section id="contact" className="section" style={{ paddingLeft: 'var(--pad-x)', paddingRight: 'var(--pad-x)' }} aria-labelledby="contact-titre">
-        <div className={`contact-card${calLink && calDisplay === 'inline' ? ' contact-card--cal' : ''}`} data-reveal data-ancre-cible>
+        <div className={`contact-card${calIntegre ? ' contact-card--cal' : ''}`} data-reveal data-ancre-cible>
           <div className="contact-intro">
             <Title id="contact-titre" title="Réservons" em="votre séance" />
             {home.contactText && <p>{home.contactText}</p>}
@@ -292,7 +297,9 @@ export default async function HomePage({ searchParams }: PageProps) {
               </div>
             )}
           </div>
-          {calLink && calDisplay === 'inline' ? (
+          {calIntegre && seances.length > 0 ? (
+            <CalChoix origin={calOrigin} accent={accent} choix={seances} initial={typeof seanceDemandee === 'string' ? seanceDemandee : undefined} />
+          ) : calIntegre && calLink ? (
             <CalInline origin={calOrigin} link={calLink} accent={accent} />
           ) : (
             <ContactForm

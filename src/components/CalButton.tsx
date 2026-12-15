@@ -1,6 +1,9 @@
 'use client'
 
-import { useEffect, useId, type CSSProperties } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
+
+import { defilerVers } from '@/lib/defiler'
+import type { ChoixSeance } from '@/lib/reservation'
 
 type CalFn = ((...args: unknown[]) => void) & { loaded?: boolean; ns?: Record<string, unknown>; q?: unknown[] }
 
@@ -138,6 +141,70 @@ export function CalInline({ origin, link, accent }: { origin: string; link: stri
           Ouvrir le formulaire de réservation
         </a>
       </noscript>
+    </div>
+  )
+}
+
+/**
+ * Réservation en deux temps : la famille choisit d'abord sa séance, puis l'agenda Cal de
+ * cette séance s'affiche juste en dessous (plus besoin de passer par le profil dans Cal).
+ */
+export function CalChoix({
+  origin,
+  accent,
+  choix,
+  initial,
+}: {
+  origin: string
+  accent: string
+  choix: ChoixSeance[]
+  initial?: string
+}) {
+  const [choisi, setChoisi] = useState<string | null>(
+    choix.find((c) => c.slug === initial)?.slug ?? (choix.length === 1 ? choix[0].slug : null),
+  )
+  const bloc = useRef<HTMLDivElement>(null)
+  const seance = choix.find((c) => c.slug === choisi)
+
+  const choisir = (slug: string) => {
+    setChoisi(slug)
+    // L'agenda apparaît sous les choix : on cadre « choix + agenda » dans l'écran.
+    requestAnimationFrame(() => bloc.current && defilerVers(bloc.current))
+  }
+
+  return (
+    <div className="cal-choix" ref={bloc} data-ancre-cible={seance && choix.length > 1 ? 'prioritaire' : undefined}>
+      {choix.length > 1 && (
+        <fieldset className="cal-choix__liste">
+          <legend className="cal-choix__titre">
+            <span className="cal-choix__num">1</span> Quelle séance souhaitez-vous&nbsp;?
+          </legend>
+          {choix.map((c) => (
+            <button
+              key={c.slug}
+              type="button"
+              className="cal-choix__option"
+              aria-pressed={c.slug === choisi}
+              onClick={() => choisir(c.slug)}
+            >
+              <strong>{c.titre}</strong>
+              {c.detail && <span>{c.detail}</span>}
+            </button>
+          ))}
+        </fieldset>
+      )}
+      {seance ? (
+        <>
+          {choix.length > 1 && (
+            <p className="cal-choix__titre">
+              <span className="cal-choix__num">2</span> Choisissez votre créneau — <em>{seance.titre}</em>
+            </p>
+          )}
+          <CalInline key={seance.lien} origin={origin} link={seance.lien} accent={accent} />
+        </>
+      ) : (
+        <p className="cal-choix__attente">Choisissez une séance ci-dessus pour voir les créneaux disponibles.</p>
+      )}
     </div>
   )
 }
