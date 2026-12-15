@@ -113,9 +113,8 @@ Galerie privée par séance (page client d’après la maquette « Galerie clien
 | --- | --- | --- |
 | `GALERIES_DIR` | dossier des fichiers, **hors du dossier public** — à sauvegarder | `./data/galeries` (Docker : `/app/galeries`) |
 | `GALERIES_TAILLE_MAX_MO` | taille maximale d’une photo | `100` |
-| `GALERIES_FILIGRANE_TEXTE` | texte du filigrane des aperçus | `Montre moi ta bouille !` |
-| `GALERIES_FILIGRANE_LOGO` | chemin d’un logo PNG (prioritaire sur le texte) | — |
-| `GALERIES_FILIGRANE_OPACITE` | opacité du filigrane (0.05 à 1) | `0.3` |
+| `GALERIES_FILIGRANE_TEXTE` | texte du filigrane si rien n’est saisi dans l’admin | `Montre moi ta bouille !` |
+| `GALERIES_FILIGRANE_LOGO` | chemin d’un logo PNG à forcer au centre (sinon logo de *Apparence*) | — |
 | `GALERIES_PURGE_JOURS` | jours après l’expiration avant suppression des fichiers | `90` |
 | `PHOTOGRAPHE_EMAIL` | reçoit « sélection validée » | e-mail de notification de *Mes coordonnées* |
 | `SMTP_*` | envoi des e-mails (sans SMTP : écrits dans les journaux) | — |
@@ -135,7 +134,9 @@ Autres boutons : *Rouvrir la sélection*, *Prolonger de 30 jours*, *Régénérer
 ### Garanties
 
 - **Originaux intacts** : écrits octet pour octet (aucune recompression, métadonnées conservées), empreinte SHA-256 enregistrée ; le téléchargement renvoie le fichier brut, le ZIP est « sans compression ». Le traitement d’images du site (`media`, `next/image`) ne les touche jamais.
-- **Aperçus** (~1600 px) et **miniatures** (~400 px) : filigrane incrusté dans les pixels côté serveur, métadonnées retirées.
+- **Aperçus des photos non payées** (~1100 px, qualité moyenne) et **miniatures** (~400 px) : filigrane incrusté dans les pixels côté serveur, métadonnées retirées. Volontairement petits : même si quelqu’un efface le filigrane avec une IA, la photo reste trop petite pour un tirage.
+- **Filigrane** (réglable dans *Mes coordonnées › Filigrane* : texte, force léger/normal/fort, nom du client, logo) : mosaïque de textes dont la position, l’angle et la taille varient à chaque photo (pas de motif régulier à « deviner »), une ligne sur deux « Aperçu – <nom du client> », logo du studio au centre avec une ombre ; en force « fort », un fin quadrillage en plus. S’applique aux photos déposées après le changement.
+- **Photos offertes ou payées** : affichées **sans filigrane** dans la galerie (version propre ~1600 px préparée à la première demande, dans `<séance>/propres/`), en plus du téléchargement HD.
 - **Accès** : lien de 32 octets aléatoires (stocké chiffré + empreinte), PIN à 6 chiffres comparé en temps constant, session par cookie `HttpOnly` + `Secure` + `SameSite` limitée à la galerie ; tous les fichiers (même les miniatures) passent par une route qui vérifie lien, PIN, expiration et droit au téléchargement.
 - **Robots et fuites** : `noindex` (balise + en-tête `X-Robots-Tag`), `Referrer-Policy: no-referrer`, `/galerie/` exclu de `robots.txt` et du sitemap, aucune statistique ni script tiers sur ces pages.
 - **Limitation** par IP (pages, PIN, fichiers, téléchargements) + 30 essais de PIN par heure et par galerie.
