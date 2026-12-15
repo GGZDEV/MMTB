@@ -1673,6 +1673,38 @@ p.cal-choix__titre {
   text-align: center;
 }
 
+.cal-choix__agenda {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* Grand écran : séances en colonne à gauche, agenda à droite → l'ensemble tient dans l'écran. */
+@media (min-width: 1280px) {
+  .cal-choix--colonnes {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  .cal-choix--colonnes .cal-choix__liste {
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+
+  .cal-choix--colonnes .cal-choix__option {
+    width: 100%;
+  }
+
+  .cal-choix--colonnes .cal-choix__attente {
+    min-height: 240px;
+    display: grid;
+    place-items: center;
+  }
+}
+
 .contact-card--cal .contact-intro {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

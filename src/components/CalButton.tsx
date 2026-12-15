@@ -5,7 +5,11 @@ import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import { defilerVers } from '@/lib/defiler'
 import type { ChoixSeance } from '@/lib/reservation'
 
-type CalFn = ((...args: unknown[]) => void) & { loaded?: boolean; ns?: Record<string, unknown>; q?: unknown[] }
+type CalFn = ((...args: unknown[]) => void) & {
+  loaded?: boolean
+  ns?: Record<string, unknown>
+  q?: unknown[]
+}
 
 declare global {
   interface Window {
@@ -63,7 +67,10 @@ function couleursCal(accent: string) {
 
 /** Variables posées sur le conteneur du site (même nom que chez Cal, pour nos propres styles). */
 function varsConteneur(accent: string): CSSProperties {
-  return { ['--cal-brand' as string]: accent, ['--cal-brand-emphasis' as string]: eclaircir(accent) }
+  return {
+    ['--cal-brand' as string]: accent,
+    ['--cal-brand-emphasis' as string]: eclaircir(accent),
+  }
 }
 
 /**
@@ -90,18 +97,28 @@ function loadCal(origin: string): CalFn {
 }
 
 /** Apparence commune : thème sombre et couleurs du site (y compris si Cal repasse en clair). */
-function styleCal(cal: CalFn, accent: string) {
+function styleCal(cal: CalFn, accent: string, sansDetails = false) {
   const couleurs = couleursCal(accent)
   cal('ui', {
     theme: 'dark',
-    hideEventTypeDetails: false,
+    hideEventTypeDetails: sansDetails,
     layout: 'month_view',
     cssVarsPerTheme: { dark: couleurs, light: couleurs },
   })
 }
 
 /** Bouton qui ouvre l'agenda Cal dans une fenêtre par-dessus le site. */
-export function CalButton({ origin, link, label, accent }: { origin: string; link: string; label: string; accent: string }) {
+export function CalButton({
+  origin,
+  link,
+  label,
+  accent,
+}: {
+  origin: string
+  link: string
+  label: string
+  accent: string
+}) {
   useEffect(() => {
     styleCal(loadCal(origin), accent)
   }, [origin, accent])
@@ -120,18 +137,29 @@ export function CalButton({ origin, link, label, accent }: { origin: string; lin
 }
 
 /** Agenda / formulaire Cal affiché directement dans la page. */
-export function CalInline({ origin, link, accent }: { origin: string; link: string; accent: string }) {
+export function CalInline({
+  origin,
+  link,
+  accent,
+  sansDetails = false,
+}: {
+  origin: string
+  link: string
+  accent: string
+  /** Masque la fiche de l'événement (titre, durée) quand la séance est déjà affichée à côté. */
+  sansDetails?: boolean
+}) {
   const id = `cal-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
 
   useEffect(() => {
     const cal = loadCal(origin)
-    styleCal(cal, accent)
+    styleCal(cal, accent, sansDetails)
     cal('inline', {
       elementOrSelector: `#${id}`,
       calLink: link,
       config: CONFIG,
     })
-  }, [origin, link, accent, id])
+  }, [origin, link, accent, id, sansDetails])
 
   return (
     <div className="cal-inline" style={varsConteneur(accent)}>
@@ -173,7 +201,11 @@ export function CalChoix({
   }
 
   return (
-    <div className="cal-choix" ref={bloc} data-ancre-cible={seance && choix.length > 1 ? 'prioritaire' : undefined}>
+    <div
+      className={`cal-choix${choix.length > 1 ? ' cal-choix--colonnes' : ''}`}
+      ref={bloc}
+      data-ancre-cible={seance && choix.length > 1 ? 'prioritaire' : undefined}
+    >
       {choix.length > 1 && (
         <fieldset className="cal-choix__liste">
           <legend className="cal-choix__titre">
@@ -193,18 +225,29 @@ export function CalChoix({
           ))}
         </fieldset>
       )}
-      {seance ? (
-        <>
-          {choix.length > 1 && (
-            <p className="cal-choix__titre">
-              <span className="cal-choix__num">2</span> Choisissez votre créneau — <em>{seance.titre}</em>
-            </p>
-          )}
-          <CalInline key={seance.lien} origin={origin} link={seance.lien} accent={accent} />
-        </>
-      ) : (
-        <p className="cal-choix__attente">Choisissez une séance ci-dessus pour voir les créneaux disponibles.</p>
-      )}
+      <div className="cal-choix__agenda">
+        {seance ? (
+          <>
+            {choix.length > 1 && (
+              <p className="cal-choix__titre">
+                <span className="cal-choix__num">2</span> Choisissez votre créneau —{' '}
+                <em>{seance.titre}</em>
+              </p>
+            )}
+            <CalInline
+              key={seance.lien}
+              origin={origin}
+              link={seance.lien}
+              accent={accent}
+              sansDetails={choix.length > 1}
+            />
+          </>
+        ) : (
+          <p className="cal-choix__attente">
+            Choisissez une séance pour voir les créneaux disponibles.
+          </p>
+        )}
+      </div>
     </div>
   )
 }
