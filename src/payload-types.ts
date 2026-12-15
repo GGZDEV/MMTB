@@ -1150,7 +1150,7 @@ export interface Setting {
    */
   filigraneLogo?: boolean | null;
   /**
-   * Ex. : https://cal.ggz.ovh (sans / à la fin). Laissez vide pour Cal.com.
+   * Ex. : https://cal-mmtb.ggz.ovh (sans / à la fin). Laissez vide pour Cal.com.
    */
   calOrigin?: string | null;
   /**

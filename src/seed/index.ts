@@ -306,7 +306,7 @@ async function seed() {
   })
   await payload.updateGlobal({
     slug: 'settings',
-    data: { firstName: '[PRÉNOM]', city: '[VILLE]', email: 'contact@montremoitabouille.com', accent: '#E8B48A', calOrigin: 'https://cal.ggz.ovh', calLink: 'mmtb/seance-photos-noel', calDisplay: 'inline' },
+    data: { firstName: '[PRÉNOM]', city: '[VILLE]', email: 'contact@montremoitabouille.com', accent: '#E8B48A', calOrigin: 'https://cal-mmtb.ggz.ovh', calLink: 'mmtb/seance-photos-noel', calDisplay: 'inline' },
   })
 
   log('terminé ✔')

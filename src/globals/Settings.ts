@@ -129,7 +129,7 @@ export const Settings: GlobalConfig = {
               name: 'calOrigin',
               label: 'Adresse de votre Cal',
               type: 'text',
-              admin: { description: 'Ex. : https://cal.ggz.ovh (sans / à la fin). Laissez vide pour Cal.com.' },
+              admin: { description: 'Ex. : https://cal-mmtb.ggz.ovh (sans / à la fin). Laissez vide pour Cal.com.' },
             },
             {
               name: 'calLink',
