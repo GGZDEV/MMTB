@@ -420,7 +420,7 @@ function Vignette({ p, base, ouvrir }: { p: PhotoVue; base: string; ouvrir: () =
   return (
     <button type="button" className="gc-vignette" onClick={ouvrir} aria-label={`Agrandir ${p.nom}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`${base}/photo/${p.id}/miniature`} alt="" loading="lazy" width={p.largeur} height={p.hauteur} draggable={false} onContextMenu={bloquer} />
+      <img src={`${base}/photo/${p.id}/miniature${p.telechargeable ? '?v=propre' : ''}`} alt="" loading="lazy" width={p.largeur} height={p.hauteur} draggable={false} onContextMenu={bloquer} />
     </button>
   )
 }
@@ -489,7 +489,7 @@ function PleinEcran({
       }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img key={p.id} src={`${base}/photo/${p.id}/apercu`} alt={p.nom} draggable={false} onContextMenu={bloquer} />
+      <img key={p.id} src={`${base}/photo/${p.id}/apercu${p.telechargeable ? '?v=propre' : ''}`} alt={p.nom} draggable={false} onContextMenu={bloquer} />
       <button type="button" className="gc-fermer gc-rond" onClick={() => setIndex(null)} aria-label="Fermer">
         ✕
       </button>

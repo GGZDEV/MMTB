@@ -1,6 +1,7 @@
 import type { CollectionConfig, FieldAccess } from 'payload'
 
 import { supprimerFichiers } from '@/lib/galeries/stockage'
+import { supprimerVersionsPropres } from '@/lib/galeries/apercus'
 
 const connecte = ({ req }: { req: { user?: unknown } }) => Boolean(req.user)
 const cache: { read: FieldAccess; create: FieldAccess; update: FieldAccess } = {
@@ -26,8 +27,13 @@ export const PhotosClients: CollectionConfig = {
   access: { create: () => false, read: connecte, update: connecte, delete: connecte },
   defaultSort: ['ordre', 'nomOriginal'],
   hooks: {
-    // Photo supprimée : ses fichiers (original, aperçu, miniature) aussi.
-    afterDelete: [({ doc }) => supprimerFichiers(doc.cheminOriginal, doc.cheminApercu, doc.cheminMiniature)],
+    // Photo supprimée : ses fichiers (original, aperçu, miniature, versions sans filigrane) aussi.
+    afterDelete: [
+      async ({ doc }) => {
+        await supprimerVersionsPropres(doc.cheminOriginal)
+        await supprimerFichiers(doc.cheminOriginal, doc.cheminApercu, doc.cheminMiniature)
+      },
+    ],
   },
   fields: [
     { name: 'seance', label: 'Galerie', type: 'relationship', relationTo: 'seances-clients', required: true, index: true },

@@ -9,6 +9,9 @@ import { POST as routeSelection } from '@/app/(galerie-client)/galerie/[token]/s
 import { POST as routeValider } from '@/app/(galerie-client)/galerie/[token]/valider/route'
 import { GET as routePhoto } from '@/app/(galerie-client)/galerie/[token]/photo/[id]/[variante]/route'
 import { GET as routeZip } from '@/app/(galerie-client)/galerie/[token]/zip/route'
+import fs from 'fs'
+
+import { cheminAbsolu } from '@/lib/galeries/stockage'
 import { chiffrer, dechiffrer, empreinteToken, nouveauToken } from '@/lib/galeries/securite'
 import type { SeancesClient } from '@/payload-types'
 import { attendre, enteteAdmin, jpegDeTest, sha256 } from '../helpers/galeries'
@@ -28,6 +31,14 @@ const req = (chemin: string, init: RequestInit & { sansCookie?: boolean } = {}) 
   })
 const photo = (id: number, variante: string, sansCookie = false, t = token) =>
   routePhoto(req(`/photo/${id}/${variante}`, { sansCookie }), { params: Promise.resolve({ token: t, id: String(id), variante }) })
+/** Vrai si la route renvoie exactement le fichier filigrané préparé à l'envoi. */
+const estFiligrane = async (id: number, variante: 'apercu' | 'miniature') => {
+  const doc = await payload.findByID({ collection: 'photos-clients', id, depth: 0 })
+  const r = await photo(id, variante)
+  expect(r.status).toBe(200)
+  const fichier = fs.readFileSync(cheminAbsolu(variante === 'apercu' ? doc.cheminApercu : doc.cheminMiniature)!)
+  return sha256(Buffer.from(await r.arrayBuffer())) === sha256(fichier)
+}
 const p = () => ({ params: Promise.resolve({ token }) })
 
 describe('Galeries clients — accès client', () => {
@@ -130,6 +141,9 @@ describe('Galeries clients — accès client', () => {
     // Avant paiement : supplément refusé, ZIP = offertes seulement.
     expect((await photo(ids['supplement.jpg'], 'original')).status).toBe(403)
     expect((await photo(ids['autre.jpg'], 'original')).status).toBe(403)
+    // Avant paiement : l'aperçu affiché est bien la version filigranée.
+    expect(await estFiligrane(ids['supplement.jpg'], 'apercu')).toBe(true)
+    expect(await estFiligrane(ids['supplement.jpg'], 'miniature')).toBe(true)
   })
 
   it('après déblocage : supplément téléchargeable, ZIP sans compression et fichiers intacts', async () => {
@@ -137,6 +151,10 @@ describe('Galeries clients — accès client', () => {
     const r = await photo(ids['supplement.jpg'], 'original')
     expect(sha256(await r.arrayBuffer())).toBe(sha256(originaux['supplement.jpg']))
     expect((await photo(ids['autre.jpg'], 'original')).status).toBe(403) // jamais choisie
+    // Photos offertes ou payées : affichées sans filigrane ; les autres gardent le filigrane.
+    expect(await estFiligrane(ids['supplement.jpg'], 'apercu')).toBe(false)
+    expect(await estFiligrane(ids['offerte.jpg'], 'miniature')).toBe(false)
+    expect(await estFiligrane(ids['autre.jpg'], 'apercu')).toBe(true)
 
     const zip = Buffer.from(await (await routeZip(req('/zip'), p())).arrayBuffer())
     expect(zip.readUInt32LE(0)).toBe(0x04034b50)

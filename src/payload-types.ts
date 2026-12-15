@@ -1137,6 +1137,19 @@ export interface Setting {
    */
   logo?: (number | null) | Media;
   /**
+   * Vide = nom du studio.
+   */
+  filigraneTexte?: string | null;
+  filigraneForce?: ('leger' | 'normal' | 'fort') | null;
+  /**
+   * Dissuade de partager une photo non payée, et permet de savoir d’où vient une fuite.
+   */
+  filigraneNomClient?: boolean | null;
+  /**
+   * Utilise le logo de l’onglet « Apparence » (ou celui fourni avec le site).
+   */
+  filigraneLogo?: boolean | null;
+  /**
    * Ex. : https://cal.ggz.ovh (sans / à la fin). Laissez vide pour Cal.com.
    */
   calOrigin?: string | null;
@@ -1248,6 +1261,10 @@ export interface SettingsSelect<T extends boolean = true> {
   notificationEmail?: T;
   accent?: T;
   logo?: T;
+  filigraneTexte?: T;
+  filigraneForce?: T;
+  filigraneNomClient?: T;
+  filigraneLogo?: T;
   calOrigin?: T;
   calLink?: T;
   calDisplay?: T;
