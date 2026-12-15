@@ -189,7 +189,6 @@ async function seed() {
 
   // Démo du choix de séance avant l'agenda Cal (« Réservons votre séance »)
   await payload.update({ collection: 'themes', id: noel.id, data: { calEvent: 'mmtb/seance-photos-noel' } })
-  await payload.update({ collection: 'prestations', id: prestations[1].id, data: { calEvent: 'mmtb/test-creneaux-janvier' } })
 
   log('photos factices de la galerie')
   const plan: { label: string; tone: string; prestation?: number; theme?: number; tall?: boolean; featured?: boolean }[] = [
@@ -310,7 +309,7 @@ async function seed() {
   })
   await payload.updateGlobal({
     slug: 'settings',
-    data: { firstName: '[PRÉNOM]', city: '[VILLE]', email: 'contact@montremoitabouille.com', accent: '#E8B48A', calOrigin: 'https://cal.ggz.ovh', calLink: 'mmtb/seance-photos-noel', calDisplay: 'inline' },
+    data: { firstName: '[PRÉNOM]', city: '[VILLE]', email: 'contact@montremoitabouille.com', accent: '#E8B48A', calOrigin: 'https://cal-mmtb.ggz.ovh', calLink: 'mmtb/seance-photos-noel', calDisplay: 'inline' },
   })
 
   log('terminé ✔')
