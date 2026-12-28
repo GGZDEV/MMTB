@@ -52,14 +52,13 @@ export default async function ThemePage({ params }: Props) {
           { href: '/seances-a-theme', label: 'Séances à thème' },
           { href: `/seances-a-theme/${t.slug}`, label: t.title },
         ]}
-        eyebrow="Séance à thème"
         title={t.headline || t.title}
         em={t.headlineEm}
         lead={t.promoText || t.excerpt}
       />
       <section className="wrap" style={{ paddingBottom: 'var(--sec-y)' }}>
         <div className="detail">
-          <Photo media={t.image} placeholder={`[PHOTO — ${t.title}]`} tone={tone.tone} labelColor={tone.label} align="center" sizes="(max-width: 900px) 100vw, 50vw" priority />
+          <Photo media={t.image} placeholder={`[PHOTO : ${t.title}]`} tone={tone.tone} labelColor={tone.label} align="center" sizes="(max-width: 900px) 100vw, 50vw" priority />
           <div className="stack" style={{ gap: 32 }}>
             {facts.length > 0 && (
               <dl className="facts">

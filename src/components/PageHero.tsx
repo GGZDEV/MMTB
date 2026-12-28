@@ -9,13 +9,11 @@ type Crumb = { href: string; label: string }
 /** En-tête des pages intérieures, avec fil d'Ariane (visible et lisible par Google). */
 export function PageHero({
   crumbs,
-  eyebrow,
   title,
   em,
   lead,
 }: {
   crumbs: Crumb[]
-  eyebrow?: string | null
   title: string
   em?: string | null
   lead?: string | null
@@ -37,7 +35,6 @@ export function PageHero({
             </span>
           ))}
         </nav>
-        {eyebrow && <p className="eyebrow">{eyebrow}</p>}
         <Title as="h1" className="h1" title={title} em={em} />
         {lead && <p className="lead">{lead}</p>}
       </div>

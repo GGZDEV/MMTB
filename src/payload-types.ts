@@ -1031,9 +1031,6 @@ export interface Home {
     | number
     | boolean
     | null;
-  /**
-   * Petite ligne au-dessus du grand titre.
-   */
   heroEyebrow?: string | null;
   heroTitle?: string | null;
   heroTitleEm?: string | null;
@@ -1053,9 +1050,6 @@ export interface Home {
     text?: string | null;
   };
   themes?: {
-    /**
-     * Petite ligne au-dessus du titre.
-     */
     eyebrow?: string | null;
     title?: string | null;
     titleEm?: string | null;
@@ -1066,7 +1060,7 @@ export interface Home {
     text?: string | null;
   };
   /**
-   * 4 étapes au maximum.
+   * Racontées à la suite, à côté de deux photos de la galerie. 4 étapes au maximum.
    */
   steps?:
     | {
@@ -1139,7 +1133,7 @@ export interface Setting {
    */
   notificationEmail?: string | null;
   /**
-   * Couleur des boutons, titres en italique et petits détails.
+   * Couleur des boutons, de la fin du grand titre de l’accueil et des petits détails.
    */
   accent?: ('#E8B48A' | '#D9A0A0' | '#C9B27C' | '#B8C4A8') | null;
   /**
@@ -1174,6 +1168,9 @@ export interface Setting {
   calButtonLabel?: string | null;
   siteTitle?: string | null;
   siteDescription?: string | null;
+  /**
+   * Affichée quand on partage un lien du site. Vide = image fournie avec le site.
+   */
   shareImage?: (number | null) | Media;
   analyticsProvider?: ('none' | 'umami' | 'plausible') | null;
   /**
