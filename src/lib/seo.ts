@@ -7,6 +7,9 @@ import { SITE_NAME, SITE_URL } from './site'
 
 type Meta = { title?: string | null; description?: string | null; image?: number | Media | null } | null | undefined
 
+/** Image fournie avec le site, tant qu'aucune n'est choisie dans le back-office : un lien partagé n'est jamais vide. */
+const PARTAGE = [{ url: `${SITE_URL}/partage.png`, width: 1200, height: 630, alt: `${SITE_NAME} Photographe grossesse, naissance, bébé et enfant` }]
+
 const ogImage = (m?: number | Media | null) => {
   if (!m || typeof m !== 'object') return undefined
   const url = m.sizes?.og?.url || m.url
@@ -28,9 +31,9 @@ export async function buildMetadata({
   image?: number | Media | null
 }): Promise<Metadata> {
   const settings = await getSettings()
-  const finalTitle = meta?.title || (title ? `${title} — ${SITE_NAME}` : settings.siteTitle || SITE_NAME)
+  const finalTitle = meta?.title || (title ? `${title} | ${SITE_NAME}` : settings.siteTitle || SITE_NAME)
   const finalDesc = meta?.description || description || settings.siteDescription || undefined
-  const images = ogImage(meta?.image) ?? ogImage(image) ?? ogImage(settings.shareImage)
+  const images = ogImage(meta?.image) ?? ogImage(image) ?? ogImage(settings.shareImage) ?? PARTAGE
   return {
     title: { absolute: finalTitle },
     description: finalDesc,
@@ -44,6 +47,6 @@ export async function buildMetadata({
       description: finalDesc,
       images,
     },
-    twitter: { card: images ? 'summary_large_image' : 'summary', title: finalTitle, description: finalDesc },
+    twitter: { card: 'summary_large_image', title: finalTitle, description: finalDesc, images },
   }
 }

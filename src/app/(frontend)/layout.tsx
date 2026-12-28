@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from 'next'
-import { Instrument_Serif, Manrope } from 'next/font/google'
 import Link from 'next/link'
 import Script from 'next/script'
 import React from 'react'
@@ -8,14 +7,11 @@ import { Effects } from '@/components/Effects'
 import { Footer } from '@/components/Footer'
 import { Header } from '@/components/Header'
 import { getActiveTheme, getSettings } from '@/lib/data'
+import { policesSite } from '@/lib/polices'
 import { buildMetadata } from '@/lib/seo'
 import { SITE_NAME, SITE_URL, logoSrc } from '@/lib/site'
 
 import './styles.css'
-
-// Polices hébergées par le site lui-même (pas d'appel à Google côté visiteur : bon pour le RGPD).
-const serif = Instrument_Serif({ subsets: ['latin'], weight: '400', style: ['normal', 'italic'], variable: '--font-serif' })
-const sans = Manrope({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-sans' })
 
 // Le contenu vient du back-office : chaque page est générée à la demande pour être toujours à jour.
 export const dynamic = 'force-dynamic'
@@ -58,7 +54,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   }
 
   return (
-    <html lang="fr" className={`${serif.variable} ${sans.variable}`} style={{ ['--accent' as string]: accent }}>
+    <html lang="fr" className={policesSite} style={{ ['--accent' as string]: accent }}>
       <head>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </head>
@@ -68,7 +64,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </a>
         {activeTheme?.bannerText && (
           <Link href={`/#saison`} className="season-bar">
-            {activeTheme.bannerText} — réservez votre créneau →
+            {activeTheme.bannerText} : réservez votre créneau →
           </Link>
         )}
         <Header logo={logo} />

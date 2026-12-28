@@ -9,9 +9,7 @@ export function LogoContent({ src, size }: { src: string; size: number }) {
   return (
     <>
       <LogoMark src={src} size={size} />
-      <span className="logo__text">
-        Montre moi <em>ta bouille !</em>
-      </span>
+      <span className="logo__text">Montre moi ta bouille !</span>
     </>
   )
 }

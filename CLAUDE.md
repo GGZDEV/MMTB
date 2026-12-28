@@ -12,9 +12,19 @@ Ce fichier résume tout ce qui a été décidé lors de la création du site, po
 ## Maquette de référence
 
 - Design (canvas claude.ai) : https://claude.ai/code/artifact/ab709a4d-7667-440c-8cdc-985ff7e01ee8 — artboards « Accueil — Desktop » (1440) et « Accueil — Mobile » (390).
-- Couleurs : fond `#16110E`, fond alterné `#1E1713`, surfaces `#2A1F19`, texte `#EFE4D8` / `#F6ECE1`, texte secondaire `#CBBBAA` / `#B5A492`, accent par défaut `#E8B48A` (variantes proposées : `#D9A0A0`, `#C9B27C`, `#B8C4A8`).
-- Polices : **Instrument Serif** (titres, avec une partie en italique couleur d'accent) + **Manrope** (texte).
-- Les cadres photo vides affichent une étiquette `[PHOTO — …]` sur un fond teinté ; les infos inconnues sont écrites `[ENTRE CROCHETS]` (tarifs, prénom, ville, délais…). Le propriétaire les remplira lui-même dans le back-office.
+- **Depuis MMTB-12 (27/12/2026), le site public s'écarte volontairement de la maquette** (voir « Règles de style » plus bas).
+- Couleurs : fond `#16110E`, fond alterné `#1E1713`, surfaces `#2A1F19`, texte `#FBF4EA` / `#FFFFFF`, texte secondaire `#F0E6DA` / `#E2D5C6`, accent par défaut `#E8B48A` (variantes proposées : `#D9A0A0`, `#C9B27C`, `#B8C4A8`).
+- Polices : **Grandstander** (titres) + **Andika** (texte), dans `src/lib/polices.ts`. Le back-office garde Instrument Serif + Manrope.
+- Les cadres photo vides affichent une étiquette `[PHOTO : …]` sur un fond teinté ; les infos inconnues sont écrites `[ENTRE CROCHETS]` (tarifs, prénom, ville, délais…). Le propriétaire les remplira lui-même dans le back-office.
+
+## Règles de style du site public (MMTB-12)
+
+- Une seule mise en couleur dans un titre : la fin du grand titre de l'accueil (`<Title accent>`).
+- Pas de sur-titre au-dessus des titres, pas de numéros décoratifs, pas de tiret long « — » dans les textes affichés.
+- Arrondis réservés aux boutons et aux arches des grandes photos ; cartes, photos et champs à angles droits.
+- Menu sur ordinateur = une phrase qui continue le nom du studio (« Montre moi ta bouille ! Tes prestations, … et réservons ! »).
+- « Comment se passe une séance » = deux photos de la galerie + récit (`photosRecit`), pas d'étapes en colonnes.
+- Image de partage par défaut : `public/partage.png`, remplaçable dans *Mes coordonnées › Référencement*.
 
 ## Choix techniques (et pourquoi)
 

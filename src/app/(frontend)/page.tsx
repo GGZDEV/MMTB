@@ -12,7 +12,7 @@ import { PrestationCard, ThemeCard } from '@/components/Cards'
 import { Title } from '@/components/Title'
 import { cadrageDe } from '@/lib/cadrage'
 import { getActiveTheme, getClient, getHome, getPhotos, getPrestations, getSettings, getTestimonials, getThemes } from '@/lib/data'
-import { DEMO_GALLERY, galleryCategories, toGalleryItems } from '@/lib/gallery'
+import { DEMO_GALLERY, galleryCategories, photosRecit, toGalleryItems } from '@/lib/gallery'
 import { choixSeances } from '@/lib/reservation'
 import { buildMetadata } from '@/lib/seo'
 import { themeTone } from '@/lib/site'
@@ -22,10 +22,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const HERO_SLOTS = [
-  { label: '[PHOTO — maternité, contre-jour]', tone: '#3A2A21', cls: 'mosaic__tall arch-top', center: true, ratio: 0.8 },
-  { label: '[PHOTO — smash the cake]', tone: '#4A3427', cls: 'mosaic__short', labelColor: '#C2AA96', ratio: 1.6 },
-  { label: '[PHOTO — naissance]', tone: '#2C211B', cls: 'mosaic__short', ratio: 1.6 },
-  { label: '[PHOTO — enfant / bain de lait]', tone: '#33261F', cls: 'mosaic__tall arch-bottom', center: true, ratio: 0.8 },
+  { label: '[PHOTO : maternité, contre-jour]', tone: '#3A2A21', cls: 'mosaic__tall arch-top', center: true, ratio: 0.8 },
+  { label: '[PHOTO : smash the cake]', tone: '#4A3427', cls: 'mosaic__short', labelColor: '#E2D5C6', ratio: 1.6 },
+  { label: '[PHOTO : naissance]', tone: '#2C211B', cls: 'mosaic__short', ratio: 1.6 },
+  { label: '[PHOTO : enfant / bain de lait]', tone: '#33261F', cls: 'mosaic__tall arch-bottom', center: true, ratio: 0.8 },
 ]
 
 const DEFAULT_STEPS = [
@@ -35,7 +35,7 @@ const DEFAULT_STEPS = [
   },
   {
     title: 'La séance',
-    text: 'Au studio chauffé, chez vous ou en extérieur. On prend le temps des câlins et des pauses — c’est l’enfant qui donne le tempo.',
+    text: 'Au studio chauffé, chez vous ou en extérieur. On prend le temps des câlins et des pauses : c’est l’enfant qui donne le tempo.',
   },
   {
     title: 'Vos images',
@@ -46,7 +46,7 @@ const DEFAULT_STEPS = [
 type PageProps = { searchParams: Promise<Record<string, string | string[] | undefined>> }
 
 export default async function HomePage({ searchParams }: PageProps) {
-  const [home, settings, active, prestations, allPrestations, themes, featured, testimonials] = await Promise.all([
+  const [home, settings, active, prestations, allPrestations, themes, featured, photos, testimonials] = await Promise.all([
     getHome(),
     getSettings(),
     getActiveTheme(),
@@ -54,6 +54,7 @@ export default async function HomePage({ searchParams }: PageProps) {
     getPrestations(),
     getThemes(),
     getPhotos(true),
+    getPhotos(),
     getTestimonials(),
   ])
 
@@ -74,6 +75,9 @@ export default async function HomePage({ searchParams }: PageProps) {
     : featured.length
       ? featuredItems
       : DEMO_GALLERY
+  // Photos du récit « Comment se passe une séance » : une même séance si possible, de préférence
+  // des photos qui ne sont pas déjà dans la galerie juste au-dessus.
+  const recit = photosRecit(photos)
   const categories = featured.length
     ? galleryCategories(galleryItems, allPrestations)
     : [...allPrestations.map((p) => p.title), 'Saisonnier']
@@ -97,8 +101,7 @@ export default async function HomePage({ searchParams }: PageProps) {
       {/* Héros */}
       <section className="hero wrap" aria-labelledby="hero-titre">
         <div className="hero__text">
-          {home.heroEyebrow && <p className="eyebrow">{home.heroEyebrow}</p>}
-          <Title as="h1" className="h1" id="hero-titre" title={home.heroTitle} em={home.heroTitleEm} />
+          <Title as="h1" className="h1" id="hero-titre" title={home.heroTitle} em={home.heroTitleEm} accent />
           {home.heroText && <p className="lead">{home.heroText}</p>}
           <div className="btn-row">
             <Link href="#contact" className="btn btn--primary">
@@ -140,13 +143,10 @@ export default async function HomePage({ searchParams }: PageProps) {
       {active && tone && (
         <section id="saison" className="season-block wrap" aria-labelledby="saison-titre" data-reveal>
           <div className="season-card" style={{ background: tone.bg, border: `1px solid ${tone.border}` }}>
-            <Photo media={active.image} placeholder={`[PHOTO — ${active.title}]`} tone={tone.tone} labelColor="#C2AA96" sizes="(max-width: 900px) 100vw, 50vw" cadrage={cad(`themes-${active.id}`)} slot={emplacement(`themes-${active.id}`)} />
+            <Photo media={active.image} placeholder={`[PHOTO : ${active.title}]`} tone={tone.tone} labelColor="#E2D5C6" sizes="(max-width: 900px) 100vw, 50vw" cadrage={cad(`themes-${active.id}`)} slot={emplacement(`themes-${active.id}`)} />
             <div className="season-card__body">
-              <div className="btn-row" style={{ alignItems: 'center', gap: 12 }}>
-                <span className="pill">En ce moment</span>
-                <span style={{ fontSize: 14, color: 'var(--ink-soft)' }}>Places limitées · {active.datesLabel || '[DATES]'}</span>
-              </div>
               <Title id="saison-titre" title={active.headline || active.title} em={active.headlineEm} />
+              <p style={{ margin: 0 }}>En ce moment, places limitées : {active.datesLabel || '[DATES]'}</p>
               {(active.promoText || active.excerpt) && (
                 <p className="lead" style={{ fontSize: 17 }}>
                   {active.promoText || active.excerpt}
@@ -188,10 +188,7 @@ export default async function HomePage({ searchParams }: PageProps) {
       {/* Séances à thème */}
       <section id="themes" className="wrap section" aria-labelledby="themes-titre" data-reveal>
         <div className="section-head">
-          <div className="stack" style={{ gap: 16 }}>
-            {home.themes?.eyebrow && <p className="eyebrow">{home.themes.eyebrow}</p>}
-            <Title id="themes-titre" title={home.themes?.title} em={home.themes?.titleEm} />
-          </div>
+          <Title id="themes-titre" title={home.themes?.title} em={home.themes?.titleEm} />
           {home.themes?.text && <p style={{ maxWidth: '28rem' }}>{home.themes.text}</p>}
         </div>
         <div className="grid-cards">
@@ -226,20 +223,31 @@ export default async function HomePage({ searchParams }: PageProps) {
         </div>
       </section>
 
-      {/* Déroulé d'une séance */}
+      {/* Une séance, racontée avec de vraies photos du studio */}
       <section id="seance" className="wrap section" aria-labelledby="seance-titre" data-reveal>
-        <Title id="seance-titre" title="Comment se passe" em="une séance" className="h2" />
-        <ol className="steps" style={{ marginTop: 56 }}>
-          {steps.map((s, i) => (
-            <li key={i}>
-              <span className="steps__num" aria-hidden="true">
-                {String(i + 1).padStart(2, '0')}
-              </span>
-              <h3>{s.title}</h3>
-              <p>{s.text}</p>
-            </li>
-          ))}
-        </ol>
+        <div className="recit">
+          <figure className="recit__photos">
+            {[0, 1].map((i) => (
+              <Photo
+                key={i}
+                media={recit.photos[i]?.image}
+                placeholder={i === 0 ? '[PHOTO : pendant une séance]' : '[PHOTO : l’image livrée]'}
+                tone={i === 0 ? '#3A2A21' : '#4A3427'}
+                sizes={i === 0 ? '(max-width: 900px) 60vw, 34vw' : '(max-width: 900px) 40vw, 22vw'}
+                ratio={i === 0 ? 0.75 : 0.8}
+              />
+            ))}
+            {recit.seance && <figcaption>Photos de séance : {recit.seance}</figcaption>}
+          </figure>
+          <div className="recit__texte">
+            <Title id="seance-titre" title="Comment se passe" em="une séance" className="h2" />
+            {steps.map((s, i) => (
+              <p key={i}>
+                <strong>{s.title.replace(/[.\s]+$/, '')}.</strong> {s.text}
+              </p>
+            ))}
+          </div>
+        </div>
       </section>
 
       {/* Avis */}
@@ -267,9 +275,8 @@ export default async function HomePage({ searchParams }: PageProps) {
         <div className="wrap section about" data-reveal>
           <Photo media={home.aboutPhoto} placeholder="[PORTRAIT DE LA PHOTOGRAPHE]" align="center" sizes="(max-width: 900px) 100vw, 50vw" cadrage={cad('about')} slot={emplacement('about')} />
           <div className="about__text">
-            <p className="eyebrow">À propos</p>
             <h2 className="h2" id="apropos-titre">
-              Bonjour, moi c’est <em>{firstName}</em>.
+              Bonjour, moi c’est {firstName}.
             </h2>
             {home.aboutLead && <p className="lead">{home.aboutLead}</p>}
             <p className="muted">{aboutText}</p>

@@ -51,10 +51,10 @@ function couleursCal(accent: string) {
     'cal-bg-muted': '#2a1f19',
     'cal-bg-inverted': '#efe4d8',
     // Textes
-    'cal-text': '#efe4d8',
-    'cal-text-emphasis': '#f6ece1',
-    'cal-text-subtle': '#cbbbaa',
-    'cal-text-muted': '#b5a492',
+    'cal-text': '#fbf4ea',
+    'cal-text-emphasis': '#ffffff',
+    'cal-text-subtle': '#f0e6da',
+    'cal-text-muted': '#e2d5c6',
     'cal-text-inverted': '#16110e',
     // Traits
     'cal-border': '#3a2c23',
@@ -230,7 +230,7 @@ export function CalChoix({
           <>
             {choix.length > 1 && (
               <p className="cal-choix__titre">
-                <span className="cal-choix__num">2</span> Choisissez votre créneau —{' '}
+                <span className="cal-choix__num">2</span> Choisissez votre créneau :{' '}
                 <em>{seance.titre}</em>
               </p>
             )}

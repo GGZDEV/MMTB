@@ -13,14 +13,13 @@ export function PrestationCard({ prestation: p, index, cadrage, slot }: { presta
     <Link href={`/prestations/${p.slug}`} className="card">
       <Photo
         media={p.image}
-        placeholder={`[PHOTO — ${p.title.toLowerCase()}]`}
+        placeholder={`[PHOTO : ${p.title.toLowerCase()}]`}
         tone={toneAt(index)}
-        labelColor="#C2AA96"
+        labelColor="#E2D5C6"
         sizes="(max-width: 760px) 100vw, 33vw"
         cadrage={cadrage}
         slot={slot}
       />
-      <p className="card__num">{String(index + 1).padStart(2, '0')}</p>
       <h3 className="h3">{p.title}</h3>
       <p className="card__text">{p.excerpt}</p>
       <p className="card__foot">
@@ -35,7 +34,7 @@ export function ThemeCard({ theme: t, index, cadrage, slot }: { theme: Theme; in
   const tone = themeTone(t.title, index)
   return (
     <Link href={`/seances-a-theme/${t.slug}`} className="theme-card">
-      <Photo media={t.image} placeholder={`[PHOTO — ${t.title}]`} tone={tone.tone} labelColor={tone.label} sizes="(max-width: 760px) 100vw, 33vw" cadrage={cadrage} slot={slot} />
+      <Photo media={t.image} placeholder={`[PHOTO : ${t.title}]`} tone={tone.tone} labelColor={tone.label} sizes="(max-width: 760px) 100vw, 33vw" cadrage={cadrage} slot={slot} />
       <div className="theme-card__body">
         <h3 className="h3">{t.title}</h3>
         <p>{t.excerpt}</p>
