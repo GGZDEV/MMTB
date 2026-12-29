@@ -14,7 +14,7 @@ Ce fichier résume tout ce qui a été décidé lors de la création du site, po
 - Design (canvas claude.ai) : https://claude.ai/code/artifact/ab709a4d-7667-440c-8cdc-985ff7e01ee8 — artboards « Accueil — Desktop » (1440) et « Accueil — Mobile » (390).
 - **Depuis MMTB-12 (27/12/2026), le site public s'écarte volontairement de la maquette** (voir « Règles de style » plus bas).
 - Couleurs : fond `#16110E`, fond alterné `#1E1713`, surfaces `#2A1F19`, texte `#FBF4EA` / `#FFFFFF`, texte secondaire `#F0E6DA` / `#E2D5C6`, accent par défaut `#E8B48A` (variantes proposées : `#D9A0A0`, `#C9B27C`, `#B8C4A8`).
-- Polices : **Grandstander** (titres) + **Andika** (texte), dans `src/lib/polices.ts`. Le back-office garde Instrument Serif + Manrope.
+- Polices : **Instrument Serif** (titres) + **Manrope** (texte), dans `src/lib/polices.ts`. Grandstander + Andika essayées puis **refusées** par le propriétaire (28/12/2026) : ne pas changer les polices sans lui montrer avant.
 - Les cadres photo vides affichent une étiquette `[PHOTO : …]` sur un fond teinté ; les infos inconnues sont écrites `[ENTRE CROCHETS]` (tarifs, prénom, ville, délais…). Le propriétaire les remplira lui-même dans le back-office.
 
 ## Règles de style du site public (MMTB-12)
