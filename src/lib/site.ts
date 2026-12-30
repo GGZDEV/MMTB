@@ -8,10 +8,10 @@ export const toneAt = (i: number) => TONES[i % TONES.length]
 /** Les teintes de la maquette pour chaque thème connu, sinon une teinte neutre. */
 export const themeTone = (title: string, i = 0) => {
   const t = title.toLowerCase()
-  if (t.includes('noël') || t.includes('noel')) return { tone: '#4A2B26', bg: '#241915', border: '#3E2A22', label: '#EBD9CF' }
+  if (t.includes('noël') || t.includes('noel')) return { tone: '#4A2B26', bg: '#241915', border: '#3E2A22', label: '#D3B5A6' }
   if (t.includes('forêt') || t.includes('foret') || t.includes('automne'))
-    return { tone: '#3A3524', bg: '#1F1C14', border: '#37321F', label: '#E6DEC6' }
-  return { tone: toneAt(i + 2), bg: '#241915', border: '#3E2A22', label: '#E2D5C6' }
+    return { tone: '#3A3524', bg: '#1F1C14', border: '#37321F', label: '#C8BC9C' }
+  return { tone: toneAt(i + 2), bg: '#241915', border: '#3E2A22', label: '#C2AA96' }
 }
 
 /** Les fichiers du back-office sont servis par le site lui-même : on garde une adresse relative pour next/image. */

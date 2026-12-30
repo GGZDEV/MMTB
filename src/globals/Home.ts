@@ -6,13 +6,13 @@ const sectionHead = (name: string, label: string, defaults: { title: string; tit
   type: 'group' as const,
   fields: [
     ...(defaults.eyebrow !== undefined
-      ? [{ name: 'eyebrow', label: 'Sur-titre', type: 'text' as const, defaultValue: defaults.eyebrow, admin: { hidden: true } }]
+      ? [{ name: 'eyebrow', label: 'Sur-titre', type: 'text' as const, defaultValue: defaults.eyebrow, admin: { description: 'Petite ligne au-dessus du titre.' } }]
       : []),
     {
       type: 'row' as const,
       fields: [
         { name: 'title', label: 'Titre', type: 'text' as const, defaultValue: defaults.title, admin: { width: '50%' } },
-        { name: 'titleEm', label: 'Suite du titre', type: 'text' as const, defaultValue: defaults.titleEm, admin: { width: '50%' } },
+        { name: 'titleEm', label: 'Partie en italique', type: 'text' as const, defaultValue: defaults.titleEm, admin: { width: '50%' } },
       ],
     },
     { name: 'text', label: 'Texte', type: 'textarea' as const, defaultValue: defaults.text },
@@ -39,19 +39,18 @@ export const Home: GlobalConfig = {
           label: 'Haut de page',
           description: 'Le grand titre et les 4 photos tout en haut de l’accueil.',
           fields: [
-            // Plus affiché sur le site (MMTB-12) : champ gardé, masqué, pour ne perdre aucun contenu.
             {
               name: 'heroEyebrow',
               label: 'Sur-titre',
               type: 'text',
               defaultValue: 'Grossesse · Naissance · Bébé · Enfant',
-              admin: { hidden: true },
+              admin: { description: 'Petite ligne au-dessus du grand titre.' },
             },
             {
               type: 'row',
               fields: [
                 { name: 'heroTitle', label: 'Grand titre', type: 'text', defaultValue: 'Les premiers jours passent vite.', admin: { width: '50%' } },
-                { name: 'heroTitleEm', label: 'Suite (en couleur)', type: 'text', defaultValue: 'Gardez-en la lumière.', admin: { width: '50%' } },
+                { name: 'heroTitleEm', label: 'Suite en italique', type: 'text', defaultValue: 'Gardez-en la lumière.', admin: { width: '50%' } },
               ],
             },
             {
@@ -59,7 +58,7 @@ export const Home: GlobalConfig = {
               label: 'Texte',
               type: 'textarea',
               defaultValue:
-                'Des portraits doux et sincères, du ventre rond au premier gâteau écrasé, pour garder la trace des petites mains, des grands sourires et de toutes les bouilles qui comptent.',
+                'Des portraits doux et sincères, du ventre rond au premier gâteau écrasé — pour garder la trace des petites mains, des grands sourires et de toutes les bouilles qui comptent.',
             },
             {
               name: 'heroImages',
@@ -105,7 +104,7 @@ export const Home: GlobalConfig = {
               name: 'steps',
               label: 'Comment se passe une séance',
               type: 'array',
-              admin: { description: 'Racontées à la suite, à côté de deux photos de la galerie. 4 étapes au maximum.' },
+              admin: { description: '4 étapes au maximum.' },
               maxRows: 4,
               labels: { singular: 'Étape', plural: 'Étapes' },
               fields: [
