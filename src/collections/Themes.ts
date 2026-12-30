@@ -74,7 +74,7 @@ export const Themes: CollectionConfig = {
                 },
                 {
                   name: 'headlineEm',
-                  label: 'Suite du titre',
+                  label: 'Suite du titre (en italique)',
                   type: 'text',
                   admin: { width: '50%', description: 'Ex. : de Noël' },
                 },

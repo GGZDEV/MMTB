@@ -61,12 +61,13 @@ export default async function PrestationPage({ params }: Props) {
           { href: '/prestations', label: 'Prestations' },
           { href: `/prestations/${p.slug}`, label: p.title },
         ]}
+        eyebrow="Prestation"
         title={p.title}
         lead={p.intro || p.excerpt}
       />
       <section className="wrap" style={{ paddingBottom: 'var(--sec-y)' }}>
         <div className="detail">
-          <Photo media={p.image} placeholder={`[PHOTO : ${p.title.toLowerCase()}]`} tone="#3A2A21" align="center" sizes="(max-width: 900px) 100vw, 50vw" priority />
+          <Photo media={p.image} placeholder={`[PHOTO — ${p.title.toLowerCase()}]`} tone="#3A2A21" align="center" sizes="(max-width: 900px) 100vw, 50vw" priority />
           <div className="stack" style={{ gap: 32 }}>
             {facts.length > 0 && (
               <dl className="facts">

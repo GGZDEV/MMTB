@@ -10,7 +10,7 @@ export async function Footer() {
   return (
     <footer className="site-footer">
       <div className="site-footer__inner">
-        <Link href="/" className="logo logo--footer" aria-label="Montre moi ta bouille ! (accueil)">
+        <Link href="/" className="logo logo--footer" aria-label="Montre moi ta bouille ! — accueil">
           <LogoMark src={logoSrc(settings.logo)} size={110} />
         </Link>
         <nav aria-label="Liens secondaires">
@@ -32,7 +32,7 @@ export async function Footer() {
           ))}
         </nav>
         <span>
-          © {new Date().getFullYear()} Montre moi ta bouille !{settings.city ? ` · ${settings.city}` : ''}
+          © {new Date().getFullYear()} Montre moi ta bouille !{settings.city ? ` — ${settings.city}` : ''}
         </span>
       </div>
     </footer>

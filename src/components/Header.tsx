@@ -6,12 +6,11 @@ import { useEffect, useState } from 'react'
 
 import { LogoContent } from './Logo'
 
-/** Les liens continuent la phrase du logo : « Montre moi ta bouille ! Tes prestations, tes séances à thème… » */
 export const NAV = [
-  { href: '/prestations', label: 'Tes prestations' },
-  { href: '/seances-a-theme', label: 'tes séances à thème' },
-  { href: '/galerie', label: 'ta galerie' },
-  { href: '/#apropos', label: 'qui tu es' },
+  { href: '/prestations', label: 'Prestations' },
+  { href: '/seances-a-theme', label: 'Séances à thème' },
+  { href: '/galerie', label: 'Galerie' },
+  { href: '/#apropos', label: 'À propos' },
 ]
 
 export function Header({ logo }: { logo: string }) {
@@ -42,28 +41,18 @@ export function Header({ logo }: { logo: string }) {
   return (
     <header className="site-header" data-scrolled={scrolled}>
       <div className="site-header__inner">
-        <Link href="/" className="logo" aria-label="Montre moi ta bouille ! (accueil)">
+        <Link href="/" className="logo" aria-label="Montre moi ta bouille ! — accueil">
           <LogoContent src={logo} size={56} />
         </Link>
         <nav className="nav" aria-label="Navigation principale">
-          {NAV.map((item, i) => (
-            <span key={item.href}>
-              <Link href={item.href} aria-current={current(item.href) ? 'page' : undefined}>
-                {item.label}
-              </Link>
-              {i < NAV.length - 1 && (
-                <span className="nav__virgule" aria-hidden="true">
-                  ,
-                </span>
-              )}
-            </span>
-          ))}
-          <span>
-            <span className="nav__virgule">et </span>
-            <Link href="/#contact" className="nav__reserver">
-              réservons !
+          {NAV.map((item) => (
+            <Link key={item.href} href={item.href} aria-current={current(item.href) ? 'page' : undefined}>
+              {item.label}
             </Link>
-          </span>
+          ))}
+          <Link href="/#contact" className="btn btn--primary">
+            Réserver
+          </Link>
         </nav>
         <button
           type="button"

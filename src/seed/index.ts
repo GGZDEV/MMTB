@@ -153,7 +153,7 @@ async function seed() {
       bannerText: 'Mini-séances de Noël ouvertes',
       headline: 'Les mini-séances',
       headlineEm: 'de Noël',
-      promoText: 'Un décor tout doux au studio (sapin, guirlandes et plaids) pour une photo de famille ou la carte de vœux de l’année.',
+      promoText: 'Un décor tout doux au studio — sapin, guirlandes et plaids — pour une photo de famille ou la carte de vœux de l’année.',
       datesLabel: '[DATES]',
       priceLabel: '[TARIF]',
       details: [
@@ -207,7 +207,7 @@ async function seed() {
   ]
   for (const [i, item] of plan.entries()) {
     const portrait = item.tall
-    const buffer = await placeholderImage(`[PHOTO : ${item.label}]`, item.tone, portrait ? 1200 : 1600, portrait ? 1600 : 1100)
+    const buffer = await placeholderImage(`[PHOTO — ${item.label}]`, item.tone, portrait ? 1200 : 1600, portrait ? 1600 : 1100)
     const media = await payload.create({
       collection: 'media',
       data: { alt: `[Photo factice] ${item.label.toLowerCase()}` },
@@ -230,7 +230,7 @@ async function seed() {
   for (const n of [1, 2, 3]) {
     await payload.create({
       collection: 'testimonials',
-      data: { quote: `[Avis client n°${n}, à remplacer par un vrai témoignage.]`, author: '[Prénom], [ville]', session: '[Type de séance]' },
+      data: { quote: `[Avis client n°${n} — à remplacer par un vrai témoignage.]`, author: '[Prénom], [ville]', session: '[Type de séance]' },
     })
   }
 
@@ -241,7 +241,7 @@ async function seed() {
       title: 'Mentions légales',
       body: rich(
         '## Éditeur du site',
-        '[Nom et prénom], [Statut : micro-entreprise…], SIRET [NUMÉRO], [Adresse], [E-mail], [Téléphone].',
+        '[Nom et prénom] — [Statut : micro-entreprise…] — SIRET [NUMÉRO] — [Adresse] — [E-mail] — [Téléphone].',
         '## Hébergement',
         'OVH SAS, 2 rue Kellermann, 59100 Roubaix, France.',
         '## Propriété intellectuelle',
@@ -290,7 +290,7 @@ async function seed() {
     data: {
       steps: [
         { title: 'On en parle', text: 'Un échange pour faire connaissance, choisir la séance, la date et les tenues. Je vous envoie un petit guide de préparation.' },
-        { title: 'La séance', text: 'Au studio chauffé, chez vous ou en extérieur. On prend le temps des câlins et des pauses : c’est l’enfant qui donne le tempo.' },
+        { title: 'La séance', text: 'Au studio chauffé, chez vous ou en extérieur. On prend le temps des câlins et des pauses — c’est l’enfant qui donne le tempo.' },
         { title: 'Vos images', text: 'Une galerie privée en ligne sous [DÉLAI], avec tirages et albums en option pour les garder à portée de main.' },
       ],
     },

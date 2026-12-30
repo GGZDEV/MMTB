@@ -67,7 +67,7 @@ export const Settings: GlobalConfig = {
               type: 'select',
               defaultValue: '#E8B48A',
               options: ACCENTS,
-              admin: { description: 'Couleur des boutons, de la fin du grand titre de l’accueil et des petits détails.' },
+              admin: { description: 'Couleur des boutons, titres en italique et petits détails.' },
             },
             {
               name: 'logo',
@@ -171,7 +171,7 @@ export const Settings: GlobalConfig = {
               name: 'siteTitle',
               label: 'Titre du site (Google)',
               type: 'text',
-              defaultValue: 'Montre moi ta bouille ! Photographe grossesse, naissance, bébé et enfant',
+              defaultValue: 'Montre moi ta bouille ! — Photographe grossesse, naissance, bébé et enfant',
             },
             {
               name: 'siteDescription',
@@ -180,7 +180,7 @@ export const Settings: GlobalConfig = {
               defaultValue:
                 'Séances photo grossesse, naissance, bébé, enfant, bain de lait et smash the cake. Des portraits doux et sincères, au studio, à domicile ou en extérieur.',
             },
-            { name: 'shareImage', label: 'Image de partage (réseaux sociaux)', type: 'upload', relationTo: 'media', admin: { description: 'Affichée quand on partage un lien du site. Vide = image fournie avec le site.' } },
+            { name: 'shareImage', label: 'Image de partage (réseaux sociaux)', type: 'upload', relationTo: 'media' },
           ],
         },
         {

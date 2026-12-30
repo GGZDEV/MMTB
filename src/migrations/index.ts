@@ -10,6 +10,7 @@ import * as migration_20261215_085523_filigrane from './20261215_085523_filigran
 import * as migration_20261215_130000_cal_mmtb_instance from './20261215_130000_cal_mmtb_instance';
 import * as migration_20261215_130031_cal_choix_seance from './20261215_130031_cal_choix_seance';
 import * as migration_20261227_090000_textes_sans_tirets from './20261227_090000_textes_sans_tirets';
+import * as migration_20261229_090000_retour_textes from './20261229_090000_retour_textes';
 
 export const migrations = [
   {
@@ -71,5 +72,10 @@ export const migrations = [
     up: migration_20261227_090000_textes_sans_tirets.up,
     down: migration_20261227_090000_textes_sans_tirets.down,
     name: '20261227_090000_textes_sans_tirets',
+  },
+  {
+    up: migration_20261229_090000_retour_textes.up,
+    down: migration_20261229_090000_retour_textes.down,
+    name: '20261229_090000_retour_textes',
   },
 ];

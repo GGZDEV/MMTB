@@ -19,6 +19,7 @@ export default async function ThemesPage() {
     <>
       <PageHero
         crumbs={[{ href: '/seances-a-theme', label: 'Séances à thème' }]}
+        eyebrow={home.themes?.eyebrow}
         title={home.themes?.title || 'Séances'}
         em={home.themes?.titleEm || 'à thème'}
         lead={home.themes?.text}
